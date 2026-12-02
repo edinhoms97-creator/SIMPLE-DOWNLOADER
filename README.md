@@ -6,7 +6,8 @@ com todos os aparelhos que têm o app instalado — sem precisar reinstalar.
 
 - Nome do app: **Simple Downloader**
 - Logo no topo: **SMARTED**
-- APK enxuto: sem AndroidX nem bibliotecas de terceiros (R8 + remoção de recursos)
+- APK enxuto: sem AndroidX nem bibliotecas de terceiros (R8 + remoção de recursos).
+  O release atual tem **cerca de 132 KB** — muito abaixo do limite de 25 MB para upload no Facebook.
 
 ## O que o app faz
 
