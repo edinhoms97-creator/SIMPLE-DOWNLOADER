@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glifo de download do icone adaptativo (area segura central de 72dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,24 L54,57"
+        android:strokeColor="@color/text"
+        android:strokeLineCap="square"
+        android:strokeWidth="9" />
+    <path
+        android:pathData="M37,46 L54,63 L71,46"
+        android:strokeColor="@color/text"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="9" />
+    <path
+        android:pathData="M32,80 L76,80"
+        android:strokeColor="@color/neon"
+        android:strokeLineCap="square"
+        android:strokeWidth="9" />
+</vector>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Card de um app na tela principal.
+
+    - Fundo: StateListDrawable (drawable/card_selector.xml) com borda neon em state_focused;
+    - Zoom de 1.05x no foco: StateListAnimator (animator/card_focus.xml);
+    - focusable + focusableInTouchMode: navegacao por toque e por controle remoto (D-pad / OK).
+    O nextFocus* de cada card e definido em tempo de execucao (MainActivity.wireFocus),
+    porque os IDs sao gerados dinamicamente.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_selector"
+    android:clickable="true"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/card_padding"
+    android:stateListAnimator="@animator/card_focus">
+
+    <ImageView
+        android:id="@+id/card_icon"
+        android:layout_width="@dimen/card_icon"
+        android:layout_height="@dimen/card_icon"
+        android:background="@drawable/icon_frame"
+        android:clipToOutline="true"
+        android:contentDescription="@string/content_desc_icon"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/card_name"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_name_margin"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:minLines="2"
+        android:textColor="@color/text"
+        android:textSize="@dimen/card_name"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/card_badge"
+        style="@style/Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_badge_margin"
+        android:text="@string/badge_download"
+        android:textSize="@dimen/card_badge" />
+
+</LinearLayout>

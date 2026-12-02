@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Corpo do dialogo de adicionar/editar app. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/FieldLabel"
+            android:text="@string/field_name" />
+
+        <EditText
+            android:id="@+id/input_name"
+            style="@style/Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_name"
+            android:imeOptions="actionNext"
+            android:inputType="textCapWords"
+            android:maxLines="1" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="@dimen/field_block_gap"
+            android:text="@string/field_apk_url" />
+
+        <EditText
+            android:id="@+id/input_apk_url"
+            style="@style/Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_apk_url"
+            android:imeOptions="actionNext"
+            android:inputType="textUri"
+            android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/warning_apk_url"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/http_warning"
+            android:textColor="@color/danger"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="@dimen/field_block_gap"
+            android:text="@string/field_package" />
+
+        <EditText
+            android:id="@+id/input_package"
+            style="@style/Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_package"
+            android:imeOptions="actionNext"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="@dimen/field_block_gap"
+            android:text="@string/field_icon" />
+
+        <EditText
+            android:id="@+id/input_icon_url"
+            style="@style/Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_icon"
+            android:imeOptions="actionDone"
+            android:inputType="textUri"
+            android:maxLines="2" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/icon_preview"
+                android:layout_width="@dimen/row_icon"
+                android:layout_height="@dimen/row_icon"
+                android:background="@drawable/icon_frame"
+                android:clipToOutline="true"
+                android:contentDescription="@string/content_desc_icon"
+                android:scaleType="centerCrop" />
+
+            <Button
+                android:id="@+id/btn_pick_icon"
+                style="@style/Button.Ghost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="@string/pick_image" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/editor_error"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/danger"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>

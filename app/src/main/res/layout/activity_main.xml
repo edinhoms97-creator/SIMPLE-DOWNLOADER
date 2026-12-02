@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tela principal (Hub).
+    - Cabecalho centralizado com a logo SMARTED (gatilho secreto do painel admin);
+    - Grade de cards de apps rolavel;
+    - Estado vazio e rodape.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/screen_padding_h"
+        android:paddingRight="@dimen/screen_padding_h"
+        android:paddingTop="@dimen/header_padding_top"
+        android:paddingBottom="@dimen/header_padding_bottom">
+
+        <TextView
+            android:id="@+id/logo"
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/focus_logo"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:nextFocusDown="@+id/logo"
+            android:nextFocusLeft="@+id/logo"
+            android:nextFocusRight="@+id/logo"
+            android:nextFocusUp="@+id/logo"
+            android:paddingBottom="@dimen/logo_padding_v"
+            android:paddingLeft="@dimen/logo_padding_h"
+            android:paddingRight="@dimen/logo_padding_h"
+            android:paddingTop="@dimen/logo_padding_v"
+            android:stateListAnimator="@animator/focus_scale"
+            android:text="@string/logo"
+            android:textSize="@dimen/logo_text" />
+
+        <View
+            android:id="@+id/logo_line"
+            android:layout_width="@dimen/logo_line_width"
+            android:layout_height="@dimen/logo_line_height"
+            android:layout_marginTop="@dimen/logo_line_margin"
+            android:background="@drawable/logo_line" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            style="@style/Text.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/subtitle_margin_top"
+            android:text="@string/subtitle"
+            android:textSize="@dimen/subtitle_text" />
+
+        <LinearLayout
+            android:id="@+id/status_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/status_margin_top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/status_dot"
+                android:layout_width="@dimen/status_dot"
+                android:layout_height="@dimen/status_dot"
+                android:layout_marginRight="6dp"
+                android:background="@drawable/dot_silver" />
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/status_connecting"
+                android:textSize="@dimen/status_text" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingLeft="@dimen/screen_padding_h"
+        android:paddingRight="@dimen/screen_padding_h"
+        android:scrollbars="none">
+
+        <GridLayout
+            android:id="@+id/grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:columnCount="2" />
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/screen_padding_h"
+        android:paddingRight="@dimen/screen_padding_h"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/empty_title"
+            android:textSize="@dimen/empty_title" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/empty_hint"
+            android:textSize="@dimen/empty_text" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/footer"
+        style="@style/Text.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingBottom="@dimen/screen_padding_v"
+        android:paddingTop="@dimen/footer_padding_top"
+        android:text="@string/footer_hint"
+        android:textColor="@color/text_muted"
+        android:textSize="@dimen/footer_text" />
+
+</LinearLayout>
