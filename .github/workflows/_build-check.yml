@@ -1,7 +1,8 @@
 name: _build-check (temporario)
 
-# Workflow TEMPORARIO de verificacao: compila o projeto e publica o log completo
-# em um check run separado (name: build-log), para leitura via API.
+# Workflow TEMPORARIO de verificacao: compila o projeto (com assinatura temporaria,
+# como no workflow final) e publica o log completo em um check run separado
+# (name: build-log), para leitura via API.
 # Nao faz parte do projeto final: remover apos validar o build.
 
 on:
@@ -29,34 +30,44 @@ jobs:
           java-version: '17'
 
       - name: Compilar e testar
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: release
+          KEY_PASSWORD: android
         run: |
           set +e
           {
             echo "=== ambiente ==="
             echo "ANDROID_HOME=$ANDROID_HOME"
-            which sdkmanager || true
-            ls "$ANDROID_HOME" || true
-            echo "=== sdkmanager ==="
             ls "$ANDROID_HOME/platforms" || true
             SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
             if [ ! -d "$ANDROID_HOME/platforms/android-35" ] && [ -x "$SDKMANAGER" ]; then
               yes | "$SDKMANAGER" --licenses
               "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
             fi
+            echo "=== keystore temporario ==="
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Simple Downloader, OU=SMARTED, O=SMARTED, C=BR" > /dev/null 2>&1
             echo "=== ./gradlew --version ==="
             ./gradlew --no-daemon --version
-            echo "=== :app:testReleaseUnitTest :app:assembleRelease ==="
-            ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease --stacktrace
+            echo "=== :app:testReleaseUnitTest :app:assembleRelease :app:assembleDebug ==="
+            ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease :app:assembleDebug --stacktrace
           } > /tmp/build-log.txt 2>&1
           code=$?
           {
             echo "=== exit=$code ==="
+            echo "=== testes ==="
+            grep -h "<testsuite " app/build/test-results/testReleaseUnitTest/*.xml 2>/dev/null
             echo "=== APKs ==="
             find app/build/outputs -name '*.apk' -exec ls -l {} \; 2>/dev/null
             echo "=== tamanho ==="
             du -sh app/build/outputs 2>/dev/null
           } >> /tmp/build-log.txt
-          tail -n 60 /tmp/build-log.txt
+          tail -n 40 /tmp/build-log.txt
           exit 0
 
       - name: Publicar log no check run

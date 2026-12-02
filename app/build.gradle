@@ -47,7 +47,10 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            // Sem keystore configurado, o APK sai sem assinatura (app-release-unsigned.apk).
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
         }
         debug {
             minifyEnabled false
