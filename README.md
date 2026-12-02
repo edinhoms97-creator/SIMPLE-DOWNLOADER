@@ -19,18 +19,20 @@ com todos os aparelhos que têm o app instalado — sem precisar reinstalar.
 | Painel admin oculto | 15 toques/OK seguidos na logo SMARTED → login |
 | Sincronização | Firebase Realtime Database em tempo real (Server-Sent Events) + cache local |
 | Offline | Abre na hora com a última lista recebida e continua exibindo os apps se a internet oscilar |
-| TV | Manifesto com `leanback`, banner, foco por D-pad, borda neon e zoom de 1,05× no item focado |
+| TV | Manifesto com `leanback`, banner, foco por D-pad, borda branca e zoom de 1,05× no item focado |
 
 ## Gerando o APK
 
 ### Opção 1 — GitHub Actions (não precisa instalar nada)
 
-1. Faça merge deste branch na `main` (ou envie o código para a `main`).
-2. Aba **Actions** → workflow **Build APK** → **Run workflow**.
-3. Ao terminar, baixe o artefato `simple-downloader-apk`:
-   - `SimpleDownloader-release.apk` — otimizado e assinado;
-   - `SimpleDownloader-debug.apk` — versão de teste.
-4. Para publicar uma Release no GitHub: crie uma tag `v1.0.0` (`git tag v1.0.0 && git push origin v1.0.0`).
+Cada build publica uma **Release** no GitHub com o arquivo `.apk` anexado (nada de zip):
+
+1. A cada push na `main` (ou na branch de trabalho), o workflow **Build APK** roda os testes,
+   gera o APK release assinado e atualiza a Release **`latest`**.
+2. Baixe direto o APK mais recente (link fixo, sempre o último build):
+   <https://github.com/edinhoms97-creator/SIMPLE-DOWNLOADER/releases/download/latest/SimpleDownloader-release.apk>
+3. Para gerar em qualquer branch: aba **Actions** → workflow **Build APK** → **Run workflow**.
+4. Para uma Release versionada: crie uma tag `v1.0.0` (`git tag v1.0.0 && git push origin v1.0.0`).
 
 Sem os *secrets* de assinatura, o workflow gera uma **chave temporária** só para aquele run:
 o APK instala normalmente, mas builds seguintes terão outra chave (não dá para atualizar por cima).

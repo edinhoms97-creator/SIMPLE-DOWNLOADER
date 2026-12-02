@@ -1,12 +1,15 @@
 name: Build APK
 
-# Gera os APKs (release assinado + debug) do Simple Downloader.
-#  - push na main / pull request: apenas gera e anexa o APK ao run (artefato);
-#  - tag v* (ex.: v1.0.0): alem disso publica uma Release no GitHub com o APK;
-#  - workflow_dispatch: permite gerar manualmente em qualquer branch.
+# Gera o APK release (assinado) do Simple Downloader e publica sempre como Release
+# no GitHub, com o arquivo .apk anexado (nada de zip):
+#  - push na main ou na branch de trabalho: atualiza a Release "latest" com o APK
+#    mais recente -> link fixo para baixar direto o .apk;
+#  - tag v* (ex.: v1.0.0): publica uma Release versionada com o APK;
+#  - pull request: apenas compila e roda os testes (nao publica nada);
+#  - workflow_dispatch: gera manualmente em qualquer branch.
 on:
   push:
-    branches: [main]
+    branches: [main, arena/3865015f-simple-downloader]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -42,7 +45,7 @@ jobs:
 
       # Assinatura:
       #  - com os secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
-      #    usa a chave definitiva do projeto;
+      #    usa a chave definitiva do projeto (o APK novo atualiza o app ja instalado);
       #  - sem os secrets, gera uma chave temporaria so para este run (o APK instala,
       #    mas builds seguintes terao outra chave: nao da para atualizar por cima).
       - name: Preparar assinatura
@@ -86,11 +89,15 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleRelease :app:assembleDebug
 
       - name: Organizar APKs
+        id: apk
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/SimpleDownloader-release.apk
           cp app/build/outputs/apk/debug/app-debug.apk dist/SimpleDownloader-debug.apk
           ls -lh dist
+          sha256sum dist/SimpleDownloader-release.apk | cut -d' ' -f1 > dist/release.sha256
+          echo "sha256=$(cat dist/release.sha256)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s dist/SimpleDownloader-release.apk)" >> "$GITHUB_OUTPUT"
           {
             echo "### APKs gerados"
             echo '```'
@@ -99,18 +106,54 @@ jobs:
             echo "Assinatura: ${{ steps.signing.outputs.modo }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Anexar APKs ao run
-        uses: actions/upload-artifact@v4
-        with:
-          name: simple-downloader-apk
-          path: dist/*.apk
-          if-no-files-found: error
+      # Link fixo: sempre o APK mais recente, baixado direto como .apk (sem zip).
+      - name: Publicar Release "latest" com o APK
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG=latest
+          TITLE="Simple Downloader — último build"
+          NOTES="$(printf '%s\n' \
+            'APK release mais recente do Simple Downloader (assinado).' \
+            '' \
+            '- Commit: `'"$GITHUB_SHA"'`' \
+            '- Build: #'"$GITHUB_RUN_NUMBER"' em '"$(date -u '+%Y-%m-%d %H:%M UTC')" \
+            '- Tamanho: '"${{ steps.apk.outputs.size }}"' bytes' \
+            '- SHA-256: `'"${{ steps.apk.outputs.sha256 }}"'`' \
+            '- Assinatura: '"${{ steps.signing.outputs.modo }}" \
+            '' \
+            'Baixe o arquivo **SimpleDownloader-release.apk** abaixo e instale no aparelho.')"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # A Release ja existe: aponta a tag para o commit deste build e atualiza os dados.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" \
+              -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+              -f tag_name="$TAG" -f name="$TITLE" -f body="$NOTES" \
+              -f prerelease=false -f draft=false -f make_latest=true > /dev/null
+          else
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --latest
+          fi
+          # --clobber substitui o APK anterior: fica sempre o mais novo, com o mesmo nome.
+          gh release upload "$TAG" dist/SimpleDownloader-release.apk --clobber
+          {
+            echo "### Release publicada"
+            echo "- APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/SimpleDownloader-release.apk"
+            echo "- Pagina: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publicar Release
+      - name: Publicar Release versionada
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/SimpleDownloader-release.apk \
             --title "Simple Downloader $GITHUB_REF_NAME" \
-            --notes "APK release do Simple Downloader (assinado)."
+            --notes "APK release do Simple Downloader (assinado)." \
+            --latest
