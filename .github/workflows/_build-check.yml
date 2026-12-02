@@ -28,15 +28,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar Android SDK 35
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Compilar e testar
         run: |
           set +e
           {
+            echo "=== ambiente ==="
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            which sdkmanager || true
+            ls "$ANDROID_HOME" || true
+            echo "=== sdkmanager ==="
+            yes | sdkmanager --licenses
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
             echo "=== ./gradlew --version ==="
             ./gradlew --no-daemon --version
             echo "=== :app:testReleaseUnitTest :app:assembleRelease ==="
@@ -47,10 +49,10 @@ jobs:
             echo "=== exit=$code ==="
             echo "=== APKs ==="
             find app/build/outputs -name '*.apk' -exec ls -l {} \; 2>/dev/null
-            echo "=== tamanho dos recursos ==="
+            echo "=== tamanho ==="
             du -sh app/build/outputs 2>/dev/null
           } >> /tmp/build-log.txt
-          tail -n 200 /tmp/build-log.txt
+          tail -n 60 /tmp/build-log.txt
           exit 0
 
       - name: Publicar log no check run
@@ -58,6 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          touch /tmp/build-log.txt
           tail -c 60000 /tmp/build-log.txt > /tmp/log-tail.txt
           conclusion=success
           grep -q '^=== exit=0 ===$' /tmp/build-log.txt || conclusion=failure
