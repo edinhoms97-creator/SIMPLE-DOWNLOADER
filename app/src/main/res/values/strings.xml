@@ -9,6 +9,7 @@
     <string name="status_live">AO VIVO</string>
     <string name="status_connecting">SINCRONIZANDO…</string>
     <string name="status_offline">OFFLINE · EXIBINDO CACHE</string>
+    <string name="status_offline_detail">OFFLINE · %1$s</string>
     <string name="status_demo">MODO DEMONSTRAÇÃO · SEM FIREBASE</string>
     <string name="empty_title">NENHUM APP CADASTRADO</string>
     <string name="empty_hint">Entre no painel administrativo e adicione os primeiros apps.</string>

@@ -24,6 +24,9 @@
     </style>
 
     <!-- Tipografia (o typeface Poppins e aplicado em tempo de execucao por ui.Fonts). -->
+    <!-- Estilos base: nomes com ponto (Text.Title, Button.Cta) herdam do prefixo. -->
+    <style name="Text" />
+
     <style name="Text.Title">
         <item name="android:textColor">@color/text</item>
         <item name="android:textStyle">bold</item>
@@ -46,6 +49,8 @@
     </style>
 
     <!-- Botoes no estilo do site: cantos retos, caixa alta, fonte pesada. -->
+    <style name="Button" parent="@android:style/Widget.Material.Button" />
+
     <style name="Button.Cta">
         <item name="android:background">@drawable/btn_cta_bg</item>
         <item name="android:textColor">@color/on_primary</item>

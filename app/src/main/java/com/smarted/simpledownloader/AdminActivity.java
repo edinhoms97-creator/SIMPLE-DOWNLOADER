@@ -350,6 +350,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
     }
 
     private void showConnectionStatus() {
+        String detail = repository.getStatusDetail();
         switch (repository.getStatus()) {
             case HubRepository.STATUS_DEMO:
                 status.setText(R.string.status_demo_admin);
@@ -358,7 +359,10 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
                 status.setText(R.string.status_live);
                 break;
             case HubRepository.STATUS_OFFLINE:
-                status.setText(R.string.status_offline);
+                // No painel, o motivo da falha ajuda a corrigir a configuracao do Firebase.
+                status.setText(detail.isEmpty()
+                        ? getString(R.string.status_offline)
+                        : getString(R.string.status_offline_detail, detail));
                 break;
             default:
                 status.setText(R.string.status_connecting);

@@ -13,7 +13,6 @@ import android.view.WindowInsets;
 import android.widget.GridLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.smarted.simpledownloader.data.HubRepository;
 import com.smarted.simpledownloader.install.ApkInstaller;
@@ -47,13 +46,11 @@ public final class MainActivity extends Activity implements HubRepository.Listen
     private TextView logo;
     private TextView statusText;
     private View statusDot;
-    private View statusRow;
 
     private int logoTaps;
     private long lastTapAt;
     private boolean tvMode;
     private boolean userInteracted;
-    private String statusDetail = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,7 +68,6 @@ public final class MainActivity extends Activity implements HubRepository.Listen
         logo = findViewById(R.id.logo);
         statusText = findViewById(R.id.status);
         statusDot = findViewById(R.id.status_dot);
-        statusRow = findViewById(R.id.status_row);
         tvMode = Device.isTelevision(this);
 
         applySystemBarInsets(root);
@@ -82,22 +78,13 @@ public final class MainActivity extends Activity implements HubRepository.Listen
                 onLogoClicked();
             }
         });
-        statusRow.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (statusDetail.isEmpty()) {
-                    repository.refreshNow();
-                } else {
-                    Toast.makeText(MainActivity.this, statusDetail, Toast.LENGTH_LONG).show();
-                }
-            }
-        });
 
         repository.addListener(this);
         render(repository.getItems());
         showStatus(repository.getStatus(), repository.getStatusDetail());
 
-        if (tvMode) {
+        if (tvMode && grid.getChildCount() == 0) {
+            // Na TV, com a lista vazia, o foco inicial fica na logo.
             logo.requestFocus();
         }
     }
@@ -286,7 +273,6 @@ public final class MainActivity extends Activity implements HubRepository.Listen
         }
         statusText.setText(textRes);
         statusDot.setBackgroundResource(dotRes);
-        statusDetail = detail == null ? "" : detail;
     }
 
     // ------------------------------------------------------------------

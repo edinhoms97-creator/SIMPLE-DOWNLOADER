@@ -37,8 +37,12 @@ jobs:
             which sdkmanager || true
             ls "$ANDROID_HOME" || true
             echo "=== sdkmanager ==="
-            yes | sdkmanager --licenses
-            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+            ls "$ANDROID_HOME/platforms" || true
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -d "$ANDROID_HOME/platforms/android-35" ] && [ -x "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --licenses
+              "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+            fi
             echo "=== ./gradlew --version ==="
             ./gradlew --no-daemon --version
             echo "=== :app:testReleaseUnitTest :app:assembleRelease ==="
