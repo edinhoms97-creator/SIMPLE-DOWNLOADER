@@ -2,7 +2,7 @@
 <!--
     Card de um app na tela principal.
 
-    - Fundo: StateListDrawable (drawable/card_selector.xml) com borda neon em state_focused;
+    - Fundo: StateListDrawable (drawable/card_selector.xml) com borda branca em state_focused;
     - Zoom de 1.05x no foco: StateListAnimator (animator/card_focus.xml);
     - focusable + focusableInTouchMode: navegacao por toque e por controle remoto (D-pad / OK).
     O nextFocus* de cada card e definido em tempo de execucao (MainActivity.wireFocus),

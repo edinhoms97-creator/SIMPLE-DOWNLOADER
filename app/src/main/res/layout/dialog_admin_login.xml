@@ -41,8 +41,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:text="@string/admin_login_error"
-        android:textColor="@color/danger"
+        android:textColor="@color/text"
         android:textSize="13sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
 </LinearLayout>

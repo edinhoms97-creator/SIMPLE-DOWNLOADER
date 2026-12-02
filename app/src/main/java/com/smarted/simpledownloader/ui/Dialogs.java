@@ -121,6 +121,7 @@ public final class Dialogs {
                 }
             }
         });
+        Touch.singleTap(button); // Um toque ja aciona o botao.
     }
 
     /** Dialogo de confirmacao simples (ex.: excluir app). */

@@ -19,16 +19,16 @@ import java.util.concurrent.Executors;
  * Fonte unica da lista de apps.
  *
  *  - Ao abrir: carrega o cache local (instantaneo) e inicia a sincronizacao;
- *  - Em tempo real: mantem um fluxo SSE com o Firebase; qualquer alteracao feita no
+ *  - Em tempo real: mantem um fluxo continuo com o servidor; qualquer alteracao feita no
  *    painel administrativo chega na hora em todos os aparelhos com o app instalado;
  *  - Sem internet: continua exibindo a ultima lista recebida;
- *  - Sem Firebase configurado: "modo demonstracao" (salva so no aparelho).
+ *  - Sem servidor configurado: modo local (salva so no aparelho).
  *
  * Todos os callbacks sao entregues na thread principal.
  */
 public final class HubRepository {
 
-    public static final int STATUS_DEMO = 0;
+    public static final int STATUS_LOCAL = 0;
     public static final int STATUS_CONNECTING = 1;
     public static final int STATUS_LIVE = 2;
     public static final int STATUS_OFFLINE = 3;
@@ -47,6 +47,8 @@ public final class HubRepository {
 
     /** Intervalo da sincronizacao de seguranca (caso o fluxo em tempo real caia). */
     private static final long REFRESH_INTERVAL_MS = 5L * 60L * 1000L;
+    /** Intervalo minimo entre duas buscas ao abrir/voltar para o app. */
+    private static final long FOREGROUND_REFRESH_MS = 15L * 1000L;
 
     private static HubRepository instance;
 
@@ -69,6 +71,7 @@ public final class HubRepository {
     private String statusDetail = "";
     private String signature = "";
     private boolean started;
+    private long lastForegroundRefresh;
 
     private final Runnable periodicRefresh = new Runnable() {
         @Override
@@ -97,7 +100,7 @@ public final class HubRepository {
         }
 
         if (!remote) {
-            setStatus(STATUS_DEMO, null);
+            setStatus(STATUS_LOCAL, null);
             return;
         }
 
@@ -140,7 +143,7 @@ public final class HubRepository {
         main.postDelayed(periodicRefresh, REFRESH_INTERVAL_MS);
     }
 
-    /** true quando o Firebase esta configurado (sincronizacao remota ativa). */
+    /** true quando o servidor esta configurado (sincronizacao remota ativa). */
     public boolean isRemote() {
         return remote;
     }
@@ -179,8 +182,24 @@ public final class HubRepository {
     }
 
     /**
+     * Chamado ao abrir ou voltar para o app: garante que a lista exibida e a mais recente
+     * (inclusive em aparelhos recem-instalados). Faz no maximo uma busca a cada 15 s.
+     */
+    public void onForeground() {
+        if (!remote) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastForegroundRefresh < FOREGROUND_REFRESH_MS) {
+            return;
+        }
+        lastForegroundRefresh = now;
+        refreshNow();
+    }
+
+    /**
      * Salva a lista completa (adicionar, editar, excluir, reordenar).
-     * Com o Firebase configurado, grava no banco e todos os aparelhos recebem na hora.
+     * Com o servidor configurado, grava no banco e todos os aparelhos recebem na hora.
      */
     public void saveAll(final List<AppItem> newItems, final SaveCallback callback) {
         final List<AppItem> sorted = JsonMapper.sortedCopy(newItems);

@@ -17,9 +17,9 @@ import com.smarted.simpledownloader.net.IconLoader;
 /**
  * Utilitarios do card de app (res/layout/item_app_card.xml).
  *
- * O proprio layout ja declara o fundo com borda neon no foco, o zoom de 1.05x,
+ * O proprio layout ja declara o fundo com borda branca no foco, o zoom de 1.05x,
  * focusable e focusableInTouchMode. Aqui ficam apenas a criacao, o preenchimento
- * dos dados e a sombra ciano do card focado.
+ * dos dados e a sombra branca do card focado.
  */
 public final class AppCard {
 
@@ -34,6 +34,7 @@ public final class AppCard {
         bind(card, item);
         setInstalled(card, installed);
         card.setOnClickListener(listener);
+        Touch.singleTap(card); // Um toque ja abre/baixa (sem exigir o segundo).
         return card;
     }
 
@@ -52,10 +53,10 @@ public final class AppCard {
     public static void setInstalled(View card, boolean installed) {
         TextView badge = card.findViewById(R.id.card_badge);
         badge.setText(installed ? R.string.badge_installed : R.string.badge_download);
-        badge.setTextColor(card.getResources().getColor(installed ? R.color.success : R.color.silver));
+        badge.setTextColor(card.getResources().getColor(installed ? R.color.text : R.color.silver));
     }
 
-    /** Contorno arredondado + sombra ciano (halo de foco no Android 9+). */
+    /** Contorno arredondado + sombra branca (halo de foco no Android 9+). */
     private static void applyOutline(final View card) {
         final float radius = card.getResources().getDimension(R.dimen.radius);
         card.setOutlineProvider(new ViewOutlineProvider() {
@@ -65,7 +66,7 @@ public final class AppCard {
             }
         });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            int shadow = card.getResources().getColor(R.color.neon_shadow);
+            int shadow = card.getResources().getColor(R.color.focus_shadow);
             card.setOutlineSpotShadowColor(shadow);
             card.setOutlineAmbientShadowColor(shadow);
         }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     StateListDrawable do card de app.
-    - state_focused="true": borda neon brilhante (card_focused);
+    - state_focused="true": borda branca brilhante (card_focused);
     - state_pressed="true": realce de toque;
     - padrao: superficie escura com borda sutil.
 

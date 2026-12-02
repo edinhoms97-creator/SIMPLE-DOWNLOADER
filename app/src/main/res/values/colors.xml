@@ -2,43 +2,38 @@
 <resources>
 
     <!--
-        Paleta do site de referencia (lista-iptv-gratis-smartedtv.xyz).
-        Valores convertidos de OKLCH para sRGB. Tema monocromatico:
-        preto profundo, superficies em grafite, texto off-white e destaques em prata.
-
-        Para a variante "slate / azul-marinho" (mesma luminosidade, leve tom azulado),
-        troque os valores pelos comentarios ao lado de cada cor.
+        Paleta do site de referencia: apenas preto, branco e cinza.
+        Valores convertidos de OKLCH para sRGB.
     -->
-    <color name="bg">#FF040404</color>            <!-- background  oklch(11% 0 0)      | slate: #FF020508 -->
-    <color name="charcoal">#FF070707</color>      <!-- charcoal    oklch(13% 0 0)      | slate: #FF05080C -->
-    <color name="surface">#FF0D0D0D</color>       <!-- card        oklch(16% 0 0)      | slate: #FF090E13 -->
-    <color name="surface_2">#FF161616</color>     <!-- muted       oklch(20% 0 0)      | slate: #FF11171C -->
-    <color name="surface_3">#FF1B1B1B</color>     <!-- secondary   oklch(22% 0 0)      | slate: #FF151B22 -->
-    <color name="border">#FF2E2E2E</color>        <!-- border      oklch(30% 0 0)      | slate: #FF272F37 -->
-    <color name="input">#FF333333</color>         <!-- input       oklch(32% 0 0)      | slate: #FF2C343C -->
-    <color name="text">#FFF6F5F3</color>          <!-- foreground  oklch(97% .003 90)  -->
-    <color name="text_muted">#FFABABAB</color>    <!-- muted-fg    oklch(74% 0 0)      | slate: #FFA5ACB2 -->
-    <color name="silver">#FFC4C4C4</color>        <!-- silver      oklch(82% 0 0)      -->
-    <color name="ring">#FFCECECE</color>          <!-- ring        oklch(85% 0 0)      -->
-    <color name="primary">#FFE8E8E6</color>       <!-- primary     oklch(93% .002 90)  -->
-    <color name="on_primary">#FF070707</color>    <!-- primary-fg  oklch(13% 0 0)      -->
-    <color name="danger">#FFF75D59</color>        <!-- destructive oklch(68% .19 25)   -->
-    <color name="success">#FF7CD591</color>       <!-- success     oklch(80% .13 150)  -->
+    <color name="bg">#FF040404</color>            <!-- background  oklch(11% 0 0) -->
+    <color name="charcoal">#FF070707</color>      <!-- charcoal    oklch(13% 0 0) -->
+    <color name="surface">#FF0D0D0D</color>       <!-- card        oklch(16% 0 0) -->
+    <color name="surface_2">#FF161616</color>     <!-- muted       oklch(20% 0 0) -->
+    <color name="surface_3">#FF1B1B1B</color>     <!-- secondary   oklch(22% 0 0) -->
+    <color name="border">#FF2E2E2E</color>        <!-- border      oklch(30% 0 0) -->
+    <color name="input">#FF333333</color>         <!-- input       oklch(32% 0 0) -->
+    <color name="text">#FFF6F5F3</color>          <!-- foreground  oklch(97% .003 90) -->
+    <color name="text_muted">#FFABABAB</color>    <!-- muted-fg    oklch(74% 0 0) -->
+    <color name="silver">#FFC4C4C4</color>        <!-- silver      oklch(82% 0 0) -->
+    <color name="ring">#FFCECECE</color>          <!-- ring        oklch(85% 0 0) -->
+    <color name="primary">#FFE8E8E6</color>       <!-- primary     oklch(93% .002 90) -->
+    <color name="on_primary">#FF070707</color>    <!-- primary-fg  oklch(13% 0 0) -->
 
-    <!-- Destaque neon/ciano/azul eletrico: foco do controle remoto, selecao e status "ao vivo". -->
-    <color name="neon">#FF22D3EE</color>
-    <color name="neon_light">#FF67E8F9</color>
-    <color name="neon_blue">#FF3B82F6</color>
-    <color name="neon_glow_30">#4D22D3EE</color>
-    <color name="neon_glow_18">#2E22D3EE</color>
-    <color name="neon_glow_10">#1A22D3EE</color>
-    <color name="neon_shadow">#8022D3EE</color>
-    <color name="surface_focus">#FF111A1F</color>
+    <!--
+        Foco (controle remoto, D-pad ou toque): borda branca com brilho suave em branco.
+        Nenhuma cor: so branco e cinza.
+    -->
+    <color name="focus">#FFFFFFFF</color>
+    <color name="focus_glow_30">#4DFFFFFF</color>
+    <color name="focus_glow_18">#2EFFFFFF</color>
+    <color name="focus_glow_10">#1AFFFFFF</color>
+    <color name="focus_shadow">#66FFFFFF</color>
+    <color name="surface_focus">#FF141414</color>
 
     <color name="transparent">#00000000</color>
     <color name="scrim">#B3000000</color>
 
     <!-- Icone adaptativo (Android 8.0+) -->
-    <color name="ic_launcher_background">#FF111111</color>
+    <color name="ic_launcher_background">#FF0D0D0D</color>
 
 </resources>

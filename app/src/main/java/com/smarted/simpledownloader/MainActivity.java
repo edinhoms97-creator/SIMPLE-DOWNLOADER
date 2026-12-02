@@ -21,6 +21,7 @@ import com.smarted.simpledownloader.ui.AdminLoginDialog;
 import com.smarted.simpledownloader.ui.AppCard;
 import com.smarted.simpledownloader.ui.DownloadDialog;
 import com.smarted.simpledownloader.ui.Fonts;
+import com.smarted.simpledownloader.ui.Touch;
 import com.smarted.simpledownloader.util.Device;
 
 import java.util.List;
@@ -78,6 +79,7 @@ public final class MainActivity extends Activity implements HubRepository.Listen
                 onLogoClicked();
             }
         });
+        Touch.singleTap(logo); // Um toque ja conta (sem exigir o segundo).
 
         repository.addListener(this);
         render(repository.getItems());
@@ -87,6 +89,13 @@ public final class MainActivity extends Activity implements HubRepository.Listen
             // Na TV, com a lista vazia, o foco inicial fica na logo.
             logo.requestFocus();
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Ao abrir ou voltar para o app, busca a lista atualizada no servidor.
+        repository.onForeground();
     }
 
     @Override
@@ -256,12 +265,9 @@ public final class MainActivity extends Activity implements HubRepository.Listen
         switch (status) {
             case HubRepository.STATUS_LIVE:
                 textRes = R.string.status_live;
-                dotRes = R.drawable.dot_neon;
+                dotRes = R.drawable.dot_live;
                 break;
-            case HubRepository.STATUS_DEMO:
-                textRes = R.string.status_demo;
-                dotRes = R.drawable.dot_silver;
-                break;
+            case HubRepository.STATUS_LOCAL:
             case HubRepository.STATUS_OFFLINE:
                 textRes = R.string.status_offline;
                 dotRes = R.drawable.dot_silver;

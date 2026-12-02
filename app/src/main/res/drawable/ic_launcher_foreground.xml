@@ -18,7 +18,7 @@
         android:strokeWidth="9" />
     <path
         android:pathData="M32,80 L76,80"
-        android:strokeColor="@color/neon"
+        android:strokeColor="@color/focus"
         android:strokeLineCap="square"
         android:strokeWidth="9" />
 </vector>

@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 Gera os icones PNG legados (Android 5.0-7.1) e o banner de TV (Android TV / Fire TV)
-do Simple Downloader, usando a mesma paleta e a fonte Poppins do site de referencia.
+do Simple Downloader, usando a mesma paleta (preto, branco e cinza) e a fonte Poppins
+do site de referencia.
 
 Uso:
     pip install pillow
@@ -18,15 +19,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, "app", "src", "main", "assets", "fonts")
 RES = os.path.join(ROOT, "app", "src", "main", "res")
 
-# Paleta (mesma do site de referencia, convertida de OKLCH para sRGB)
+# Paleta (mesma do site de referencia): apenas preto, branco e cinza.
 BG = (4, 4, 4, 255)
 SURFACE = (13, 13, 13, 255)
 SURFACE_2 = (22, 22, 22, 255)
 BORDER = (46, 46, 46, 255)
 TEXT = (246, 245, 243, 255)
 SILVER = (196, 196, 196, 255)
-NEON = (34, 211, 238, 255)
-NEON_BLUE = (59, 130, 246, 255)
+GRAY = (120, 120, 120, 255)
 
 
 def font(name, size):
@@ -82,8 +82,8 @@ def draw_glyph(draw, box, stroke):
     draw.polygon(stroke_polyline([p(54, 24), p(54, 57)], w), fill=TEXT)
     # ponta da seta
     draw.polygon(stroke_polyline([p(37, 46), p(54, 63), p(71, 46)], w), fill=TEXT)
-    # bandeja (destaque neon)
-    draw.polygon(stroke_polyline([p(32, 80), p(76, 80)], w), fill=NEON)
+    # bandeja (destaque em prata)
+    draw.polygon(stroke_polyline([p(32, 80), p(76, 80)], w), fill=SILVER)
 
 
 def rounded(draw, box, radius, fill, outline=None, width=1):
@@ -149,13 +149,13 @@ def tv_banner(width=320, height=180):
     title_size = title_font.size
     ty = int(h * 0.315)
     spaced_text(d, (tx, ty), "SMARTED", title_font, TEXT, title_spacing)
-    # linha neon
+    # linha de destaque (branco -> cinza)
     ly = ty + int(title_size * 1.12)
     line_h = max(2, int(h * 0.014))
     line_w = min(avail, int(w * 0.22))
     for i in range(line_w):
         t = i / float(line_w)
-        color = tuple(int(NEON[k] + (NEON_BLUE[k] - NEON[k]) * t) for k in range(3)) + (255,)
+        color = tuple(int(TEXT[k] + (GRAY[k] - TEXT[k]) * t) for k in range(3)) + (255,)
         d.rectangle((tx + i, ly, tx + i, ly + line_h), fill=color)
     spaced_text(d, (tx, ly + int(h * 0.04)), "SIMPLE DOWNLOADER", label_font, SILVER, label_spacing)
     return img.resize((width, height), Image.LANCZOS)

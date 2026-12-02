@@ -7,7 +7,7 @@ package com.smarted.simpledownloader.config;
  * completo esta no README.md ("Configurando o Firebase").
  *
  * Enquanto o campo DATABASE_URL estiver com o valor de exemplo, o app roda em
- * "modo demonstracao": a lista e salva apenas no aparelho e nada e sincronizado.
+ * "modo local": a lista e salva apenas no aparelho e nada e sincronizado.
  */
 public final class BackendConfig {
 

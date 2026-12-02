@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Botao principal (CTA): fundo off-white, texto escuro; foco com borda neon. -->
+<!--
+    Botao principal (CTA): fundo off-white, texto escuro.
+    Foco: anel branco de 2dp + faixa escura de 2dp + fundo off-white (sem cores).
+-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
@@ -12,15 +15,19 @@
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/surface_focus" />
-                    <stroke android:width="14dp" android:color="@color/neon_glow_18" />
+                    <solid android:color="@color/focus" />
                     <corners android:radius="@dimen/radius" />
                 </shape>
             </item>
-            <item>
+            <item android:bottom="2dp" android:left="2dp" android:right="2dp" android:top="2dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/on_primary" />
+                    <corners android:radius="@dimen/radius" />
+                </shape>
+            </item>
+            <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/primary" />
-                    <stroke android:width="4dp" android:color="@color/neon" />
                     <corners android:radius="@dimen/radius" />
                 </shape>
             </item>

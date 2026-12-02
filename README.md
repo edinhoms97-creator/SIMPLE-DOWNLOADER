@@ -15,7 +15,7 @@ com todos os aparelhos que têm o app instalado — sem precisar reinstalar.
 | --- | --- |
 | Hub de apps | Cards com ícone, nome e selo **BAIXAR** / **INSTALADO** |
 | Toque ou botão OK do controle | Abre o app se já estiver instalado; senão baixa o APK com barra de progresso e abre o instalador |
-| Download | `DownloadManager` do Android (continua em segundo plano); links diretos de qualquer tamanho, sem limite de MB |
+| Download | `DownloadManager` do Android (continua em segundo plano); links diretos de qualquer tamanho, sem limite de MB. O instalador só abre depois que o arquivo termina de baixar e é validado como APK |
 | Painel admin oculto | 15 toques/OK seguidos na logo SMARTED → login |
 | Sincronização | Firebase Realtime Database em tempo real (Server-Sent Events) + cache local |
 | Offline | Abre na hora com a última lista recebida e continua exibindo os apps se a internet oscilar |
@@ -127,8 +127,8 @@ public static final String ADMIN_PASSWORD = "senha-do-usuario";
 
 > O *Database Secret* é um recurso legado do Firebase. Se ele não aparecer no console, use a Opção 1.
 
-6. Gere o APK de novo. O status no topo do app muda de
-   **MODO DEMONSTRAÇÃO · SEM FIREBASE** para **AO VIVO** quando a sincronização conecta.
+6. Gere o APK de novo. O status no topo do app muda de **SEM CONEXÃO** para
+   **SINCRONIZADO** quando a sincronização conecta.
 
 ### Formato dos dados no banco
 
@@ -168,7 +168,9 @@ Copie `USER_HASH` e `PASS_HASH` para
 
 - **URL do APK:** precisa ser um link direto (o download começa sem página intermediária).
   Funciona com GitHub Releases, S3, Firebase Storage, Cloudflare R2 etc., sem limite de tamanho.
-  Links do Google Drive não são diretos.
+  - **Dropbox:** pode colar o link de compartilhamento como ele aparece, com `dl=0` ou `dl=1`.
+    O app troca automaticamente para `dl=1` (download direto) na hora de baixar.
+  - **Google Drive:** não é um link direto; prefira outro servidor.
 - **Package Name (opcional):** se preenchido e o app já estiver instalado, o card mostra
   **INSTALADO** e abre o app em vez de baixar.
 - **Ícone:** URL de imagem (PNG/JPG) ou uma imagem escolhida no aparelho — ela é reduzida
@@ -180,7 +182,8 @@ Copie `USER_HASH` e `PASS_HASH` para
   `required="false"`, além de `LEANBACK_LAUNCHER` na tela principal.
 - Todos os elementos interativos são focáveis por toque e por controle remoto.
 - `nextFocusUp/Down/Left/Right` explícitos em todos os cards e botões: o foco nunca se perde.
-- O item focado recebe borda neon (`StateListDrawable`) e zoom de 1,05× (`StateListAnimator`).
+- O item focado recebe borda branca (`StateListDrawable`) e zoom de 1,05× (`StateListAnimator`).
+- Um toque já aciona o item (o foco e a ação acontecem juntos), sem precisar tocar duas vezes.
 - Para instalar: copie o APK para o aparelho (pendrive ou app de arquivos) e abra-o, ou use
   `adb install SimpleDownloader-release.apk`. Na primeira instalação, autorize
   **Instalar apps desconhecidos** para o Simple Downloader.
@@ -210,13 +213,13 @@ tools/                            Geração de ícones/banner e de hashes do pai
 
 ## Visual
 
-A interface segue o site de referência: fundo escuro profundo (`#040404`), superfícies grafite
-(`#0D0D0D`, `#1B1B1B`), bordas sutis (`#2E2E2E`), texto off-white (`#F6F5F3`), fonte **Poppins**,
-títulos em caixa alta com tracking apertado, botões de cantos retos e CTA claro com texto escuro.
+A interface segue o site de referência e usa **apenas preto, branco e cinza**: fundo escuro
+profundo (`#040404`), superfícies grafite (`#0D0D0D`, `#1B1B1B`), bordas sutis (`#2E2E2E`),
+texto off-white (`#F6F5F3`), fonte **Poppins**, títulos em caixa alta com tracking apertado,
+botões de cantos retos e CTA claro com texto escuro.
 
-O site é monocromático; o ciano (`#22D3EE`) e o azul elétrico (`#3B82F6`) foram usados **apenas**
-nos destaques de foco do controle remoto, no indicador "ao vivo", na linha sob a logo e no
-ícone do app.
+O item em foco (controle remoto, D-pad ou toque) recebe borda branca e zoom de 1,05×.
+Não há nenhuma cor no app, nem no ícone nem no banner da TV.
 
 ## Segurança
 

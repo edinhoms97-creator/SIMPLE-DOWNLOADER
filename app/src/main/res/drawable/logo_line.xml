@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Linha de destaque sob a logo: gradiente ciano -> azul eletrico. -->
+<!-- Linha de destaque sob a logo: gradiente branco -> cinza. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="0" android:startColor="@color/neon" android:endColor="@color/neon_blue" />
+    <gradient android:angle="0" android:startColor="@color/text" android:endColor="@color/text_muted" />
 </shape>

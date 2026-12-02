@@ -33,7 +33,7 @@ public final class DownloadDialog {
     public static void show(final Activity activity, final AppItem item) {
         final File target = ApkFiles.fileFor(activity, item);
 
-        if (target.isFile() && target.length() > 0L) {
+        if (ApkFiles.isValidApk(target)) {
             TextView message = new TextView(activity);
             message.setText(R.string.apk_already_downloaded);
             message.setTextColor(activity.getResources().getColor(R.color.text_muted));
@@ -61,6 +61,12 @@ public final class DownloadDialog {
             return;
         }
 
+        // Arquivo inexistente ou invalido (download interrompido, pagina HTML etc.):
+        // apaga o resto e baixa de novo.
+        if (target.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            target.delete();
+        }
         begin(activity, item, target);
     }
 

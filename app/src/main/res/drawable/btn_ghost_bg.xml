@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Botao secundario: borda de 1dp; foco com borda neon. -->
+<!-- Botao secundario: borda de 1dp; foco com borda branca. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
                     <solid android:color="@color/surface_focus" />
-                    <stroke android:width="14dp" android:color="@color/neon_glow_18" />
+                    <stroke android:width="14dp" android:color="@color/focus_glow_18" />
                     <corners android:radius="@dimen/radius" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
                     <solid android:color="@color/surface_2" />
-                    <stroke android:width="4dp" android:color="@color/neon" />
+                    <stroke android:width="4dp" android:color="@color/focus" />
                     <corners android:radius="@dimen/radius" />
                 </shape>
             </item>

@@ -25,6 +25,7 @@ import com.smarted.simpledownloader.net.IconLoader;
 import com.smarted.simpledownloader.ui.Dialogs;
 import com.smarted.simpledownloader.ui.Fonts;
 import com.smarted.simpledownloader.ui.IconUtils;
+import com.smarted.simpledownloader.ui.Touch;
 import com.smarted.simpledownloader.util.Device;
 import com.smarted.simpledownloader.util.Ids;
 
@@ -36,7 +37,7 @@ import java.util.regex.Pattern;
  * Painel administrativo (aberto pelo gatilho secreto na logo).
  *
  *  - Adicionar, editar, excluir e reordenar apps;
- *  - Cada alteracao e salva no Firebase; todos os aparelhos com o app instalado
+ *  - Cada alteracao e salva no servidor; todos os aparelhos com o app instalado
  *    recebem a nova lista em tempo real, sem reinstalar.
  */
 public final class AdminActivity extends Activity implements HubRepository.Listener {
@@ -92,6 +93,10 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
                 finish();
             }
         });
+        // Um toque ja aciona cada botao (sem exigir o segundo).
+        Touch.singleTap(findViewById(R.id.btn_add));
+        Touch.singleTap(findViewById(R.id.btn_sync));
+        Touch.singleTap(findViewById(R.id.btn_exit));
 
         repository.addListener(this);
         loadFromRepository();
@@ -206,6 +211,11 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
                     confirmDelete(item);
                 }
             });
+            // Um toque ja aciona cada botao da linha.
+            Touch.singleTap(up);
+            Touch.singleTap(down);
+            Touch.singleTap(edit);
+            Touch.singleTap(delete);
             list.addView(row);
         }
 
@@ -352,14 +362,14 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
     private void showConnectionStatus() {
         String detail = repository.getStatusDetail();
         switch (repository.getStatus()) {
-            case HubRepository.STATUS_DEMO:
-                status.setText(R.string.status_demo_admin);
+            case HubRepository.STATUS_LOCAL:
+                status.setText(R.string.status_no_server);
                 break;
             case HubRepository.STATUS_LIVE:
                 status.setText(R.string.status_live);
                 break;
             case HubRepository.STATUS_OFFLINE:
-                // No painel, o motivo da falha ajuda a corrigir a configuracao do Firebase.
+                // No painel, o motivo da falha ajuda a corrigir a configuracao do servidor.
                 status.setText(detail.isEmpty()
                         ? getString(R.string.status_offline)
                         : getString(R.string.status_offline_detail, detail));
@@ -418,7 +428,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
             @Override
             public void onSuccess() {
                 saving = false;
-                status.setText(R.string.status_saved);
+                status.setText(repository.isRemote() ? R.string.status_saved : R.string.status_saved_local);
                 render(focusItemId, focusButton);
             }
 
@@ -512,6 +522,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
                 pickIcon();
             }
         });
+        Touch.singleTap(pick);
 
         final Dialog dialog = Dialogs.create(this, content,
                 existing == null ? R.string.editor_add_title : R.string.editor_edit_title);
