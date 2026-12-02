@@ -5,6 +5,9 @@ name: _build-check (temporario)
 # Nao faz parte do projeto final: remover apos validar o build.
 
 on:
+  push:
+    branches: [arena/3865015f-simple-downloader]
+    paths: ['.github/workflows/_build-check.yml']
   workflow_dispatch:
 
 permissions:
