@@ -1,0 +1,110 @@
+name: Build APK
+
+# Gera os APKs (release assinado + debug) do Simple Downloader.
+#  - push na main / pull request: apenas gera e anexa o APK ao run (artefato);
+#  - tag v* (ex.: v1.0.0): alem disso publica uma Release no GitHub com o APK;
+#  - workflow_dispatch: permite gerar manualmente em qualquer branch.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Gerar APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      # Assinatura:
+      #  - com os secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
+      #    usa a chave definitiva do projeto;
+      #  - sem os secrets, gera uma chave temporaria so para este run (o APK instala,
+      #    mas builds seguintes terao outra chave: nao da para atualizar por cima).
+      - name: Preparar assinatura
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "modo=chave do projeto (secrets)" >> "$GITHUB_OUTPUT"
+          else
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/release.jks" \
+              -storepass android -keypass android -alias release \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Simple Downloader, OU=SMARTED, O=SMARTED, C=BR" > /dev/null 2>&1
+            KEYSTORE_PASSWORD=android
+            KEY_ALIAS=release
+            KEY_PASSWORD=android
+            echo "modo=chave temporaria (sem secrets)" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "store_file=$RUNNER_TEMP/release.jks"
+            echo "store_password=$KEYSTORE_PASSWORD"
+            echo "key_alias=$KEY_ALIAS"
+            echo "key_password=$KEY_PASSWORD"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Testes unitarios
+        run: ./gradlew --no-daemon :app:testReleaseUnitTest
+
+      - name: Gerar APK (release + debug)
+        env:
+          KEYSTORE_FILE: ${{ steps.signing.outputs.store_file }}
+          KEYSTORE_PASSWORD: ${{ steps.signing.outputs.store_password }}
+          KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
+          KEY_PASSWORD: ${{ steps.signing.outputs.key_password }}
+        run: ./gradlew --no-daemon :app:assembleRelease :app:assembleDebug
+
+      - name: Organizar APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/SimpleDownloader-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/SimpleDownloader-debug.apk
+          ls -lh dist
+          {
+            echo "### APKs gerados"
+            echo '```'
+            ls -lh dist
+            echo '```'
+            echo "Assinatura: ${{ steps.signing.outputs.modo }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Anexar APKs ao run
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-downloader-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publicar Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/SimpleDownloader-release.apk \
+            --title "Simple Downloader $GITHUB_REF_NAME" \
+            --notes "APK release do Simple Downloader (assinado)."

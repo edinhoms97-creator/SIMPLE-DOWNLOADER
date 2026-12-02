@@ -1,0 +1,69 @@
+name: _build-check (temporario)
+
+# Workflow TEMPORARIO de verificacao: compila o projeto e publica o log completo
+# em um check run separado (name: build-log), para leitura via API.
+# Nao faz parte do projeto final: remover apos validar o build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  build:
+    name: build-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Compilar e testar
+        run: |
+          set +e
+          {
+            echo "=== ./gradlew --version ==="
+            ./gradlew --no-daemon --version
+            echo "=== :app:testReleaseUnitTest :app:assembleRelease ==="
+            ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease --stacktrace
+          } > /tmp/build-log.txt 2>&1
+          code=$?
+          {
+            echo "=== exit=$code ==="
+            echo "=== APKs ==="
+            find app/build/outputs -name '*.apk' -exec ls -l {} \; 2>/dev/null
+            echo "=== tamanho dos recursos ==="
+            du -sh app/build/outputs 2>/dev/null
+          } >> /tmp/build-log.txt
+          tail -n 200 /tmp/build-log.txt
+          exit 0
+
+      - name: Publicar log no check run
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tail -c 60000 /tmp/build-log.txt > /tmp/log-tail.txt
+          conclusion=success
+          grep -q '^=== exit=0 ===$' /tmp/build-log.txt || conclusion=failure
+          jq -n \
+            --rawfile text /tmp/log-tail.txt \
+            --arg sha "$GITHUB_SHA" \
+            --arg conclusion "$conclusion" \
+            '{name: "build-log", head_sha: $sha, status: "completed", conclusion: $conclusion,
+              output: {title: "Log do build", summary: ("Resultado: " + $conclusion), text: $text}}' \
+            > /tmp/check.json
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/check.json > /dev/null
+          echo "conclusion=$conclusion"
