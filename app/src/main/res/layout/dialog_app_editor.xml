@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Corpo do dialogo de adicionar/editar app. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Corpo do dialogo de adicionar/editar app.
+    A raiz e um ScrollView com altura maxima (60% da tela) para os botoes
+    SALVAR / CANCELAR nunca ficarem fora da tela em celulares pequenos.
+-->
+<com.smarted.simpledownloader.ui.MaxHeightScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="true"
@@ -117,4 +121,4 @@
             android:visibility="gone" />
 
     </LinearLayout>
-</ScrollView>
+</com.smarted.simpledownloader.ui.MaxHeightScrollView>
