@@ -140,6 +140,8 @@ public final class HubRepository {
                 fetchInto();
             }
         });
+        // A busca inicial ja vale como a atualizacao da abertura do app.
+        lastForegroundRefresh = System.currentTimeMillis();
         main.postDelayed(periodicRefresh, REFRESH_INTERVAL_MS);
     }
 
