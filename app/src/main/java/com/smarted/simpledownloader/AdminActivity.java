@@ -392,10 +392,17 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
                 R.string.delete, new Dialogs.Action() {
                     @Override
                     public void run() {
+                        int index = items.indexOf(item);
                         items.remove(item);
                         renumber();
-                        persist(null, 0);
-                        render(null, 0);
+                        // Devolve o foco a linha que ocupou o lugar da excluida (ou ao botao ADICIONAR).
+                        String focusId = items.isEmpty()
+                                ? null : items.get(Math.min(index, items.size() - 1)).id;
+                        persist(focusId, R.id.row_edit);
+                        render(focusId, R.id.row_edit);
+                        if (focusId == null) {
+                            findViewById(R.id.btn_add).requestFocus();
+                        }
                     }
                 });
     }
@@ -511,9 +518,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
         Dialogs.bind(dialog, R.string.save, new Dialogs.Action() {
             @Override
             public void run() {
-                if (saveFromEditor(existing, name, apkUrl, packageName, iconUrl, error)) {
-                    dialog.dismiss();
-                }
+                saveFromEditor(existing, name, apkUrl, packageName, iconUrl, error, dialog);
             }
         }, R.string.cancel, null);
         Dialogs.wireFocus(dialog, R.id.btn_pick_icon);
@@ -555,9 +560,9 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
         IconLoader.load(preview, value);
     }
 
-    /** Valida os campos e aplica a alteracao na lista de trabalho. */
-    private boolean saveFromEditor(AppItem existing, EditText name, EditText apkUrl, EditText packageName,
-                                   EditText iconUrl, TextView error) {
+    /** Valida os campos; se estiverem ok, fecha o dialogo e aplica a alteracao na lista. */
+    private void saveFromEditor(AppItem existing, EditText name, EditText apkUrl, EditText packageName,
+                                EditText iconUrl, TextView error, Dialog dialog) {
         String nameText = name.getText().toString().trim();
         String urlText = apkUrl.getText().toString().trim();
         String packageText = packageName.getText().toString().trim();
@@ -565,23 +570,23 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
 
         if (nameText.isEmpty()) {
             showError(error, R.string.error_name_required, name);
-            return false;
+            return;
         }
         if (urlText.isEmpty()) {
             showError(error, R.string.error_url_required, apkUrl);
-            return false;
+            return;
         }
         if (!isHttpUrl(urlText)) {
             showError(error, R.string.error_url_invalid, apkUrl);
-            return false;
+            return;
         }
         if (!packageText.isEmpty() && !PACKAGE_PATTERN.matcher(packageText).matches()) {
             showError(error, R.string.error_package_invalid, packageName);
-            return false;
+            return;
         }
         if (!iconText.isEmpty() && !isHttpUrl(iconText) && !iconText.startsWith("data:image/")) {
             showError(error, R.string.error_icon_invalid, iconUrl);
-            return false;
+            return;
         }
 
         AppItem item = existing != null ? existing : new AppItem(Ids.newId());
@@ -593,10 +598,11 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
         if (existing == null) {
             items.add(item);
         }
+        // Fecha o dialogo antes de redesenhar a lista para o foco voltar a linha do app.
+        dialog.dismiss();
         renumber();
         persist(item.id, R.id.row_edit);
         render(item.id, R.id.row_edit);
-        return true;
     }
 
     private void showError(TextView error, int messageRes, View field) {

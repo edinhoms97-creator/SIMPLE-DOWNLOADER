@@ -66,6 +66,17 @@ jobs:
             find app/build/outputs -name '*.apk' -exec ls -l {} \; 2>/dev/null
             echo "=== tamanho ==="
             du -sh app/build/outputs 2>/dev/null
+            APK=app/build/outputs/apk/release/app-release.apk
+            AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+            APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
+            if [ -f "$APK" ] && [ -n "$AAPT2" ]; then
+              echo "=== badging ==="
+              "$AAPT2" dump badging "$APK" | head -70
+              echo "=== assinatura ==="
+              "$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -12
+              echo "=== conteudo do APK ==="
+              unzip -l "$APK"
+            fi
           } >> /tmp/build-log.txt
           tail -n 40 /tmp/build-log.txt
           exit 0
