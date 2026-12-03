@@ -6,11 +6,14 @@ name: _probe (temporario)
 # Nao faz parte do projeto final: remover apos o diagnostico.
 
 on:
+  push:
+    branches: [arena/3865015f-simple-downloader]
+    paths: ['.github/workflows/_probe.yml']
   workflow_dispatch:
     inputs:
       url:
         description: 'Link do APK a testar'
-        required: true
+        required: false
 
 permissions:
   contents: read
