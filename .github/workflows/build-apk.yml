@@ -75,7 +75,7 @@ jobs:
                 curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
                   -H "Accept: application/octet-stream" \
                   -o "$KS" \
-                  "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets/$asset_id"
+                  "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$asset_id"
                 modo="chave do repositorio (release privada)"
               fi
             fi
