@@ -9,7 +9,7 @@ name: Build APK
 #  - workflow_dispatch: gera manualmente em qualquer branch.
 on:
   push:
-    branches: [main, arena/3865015f-simple-downloader]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
