@@ -28,10 +28,23 @@
     <color name="focus_glow_18">#2EFFFFFF</color>
     <color name="focus_glow_10">#1AFFFFFF</color>
     <color name="focus_shadow">#66FFFFFF</color>
-    <color name="surface_focus">#FF141414</color>
+    <color name="surface_focus">#CC141414</color>
 
     <color name="transparent">#00000000</color>
     <color name="scrim">#B3000000</color>
+
+    <!--
+        Glassmorphism preto: paineis de vidro fosco sobre o papel de parede.
+        O veu do fundo (scrim) escurece o papel de parede; os paineis somam o seu
+        proprio veu sobre a copia borrada do mesmo papel de parede.
+    -->
+    <color name="glass_tint">#73000000</color>          <!-- veu dos paineis (45% preto) -->
+    <color name="glass_tint_strong">#BF000000</color>   <!-- veu dos dialogos (75% preto) -->
+    <color name="glass_border">#33FFFFFF</color>        <!-- borda clara dos paineis -->
+    <color name="glass_highlight">#1AFFFFFF</color>     <!-- brilho superior dos paineis -->
+    <color name="glass_input">#99000000</color>         <!-- fundo dos campos de texto -->
+    <color name="glass_scrim_top">#B3000000</color>     <!-- veu do papel de parede (topo) -->
+    <color name="glass_scrim_bottom">#CC000000</color>  <!-- veu do papel de parede (base) -->
 
     <!-- Icone adaptativo (Android 8.0+) -->
     <color name="ic_launcher_background">#FF0D0D0D</color>

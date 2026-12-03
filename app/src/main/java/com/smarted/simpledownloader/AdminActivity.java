@@ -26,6 +26,7 @@ import com.smarted.simpledownloader.net.IconLoader;
 import com.smarted.simpledownloader.ui.Dialogs;
 import com.smarted.simpledownloader.ui.Fonts;
 import com.smarted.simpledownloader.ui.IconUtils;
+import com.smarted.simpledownloader.ui.SystemBars;
 import com.smarted.simpledownloader.ui.Touch;
 import com.smarted.simpledownloader.util.Device;
 import com.smarted.simpledownloader.util.Ids;
@@ -72,6 +73,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
 
         View root = findViewById(R.id.admin_root);
         Fonts.apply(root);
+        SystemBars.apply(this, root); // Papel de parede em tela cheia; conteudo fora das barras.
         Fonts.extraBold((TextView) findViewById(R.id.admin_title));
         Fonts.extraBold((Button) findViewById(R.id.btn_add));
 

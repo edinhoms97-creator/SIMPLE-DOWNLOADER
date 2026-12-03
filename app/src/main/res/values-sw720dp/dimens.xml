@@ -5,6 +5,9 @@
         Android TV, Fire TV Stick e TV Box (largura minima de 720dp).
         As margens horizontais/verticais reservam a area de overscan da TV.
     -->
+    <dimen name="glass_radius">22dp</dimen>
+    <dimen name="glass_radius_small">14dp</dimen>
+
     <dimen name="screen_padding_h">48dp</dimen>
     <dimen name="screen_padding_v">27dp</dimen>
 

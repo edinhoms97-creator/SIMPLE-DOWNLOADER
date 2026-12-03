@@ -1,56 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Estrutura padrao dos dialogos: titulo, corpo e botoes no estilo do site. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Estrutura padrao dos dialogos: painel de vidro fosco, titulo, corpo e botoes. -->
+<com.smarted.simpledownloader.ui.GlassPanel xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/dialog_bg"
-    android:orientation="vertical"
-    android:padding="@dimen/dialog_padding">
-
-    <TextView
-        android:id="@+id/dialog_title"
-        style="@style/Text.Title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="@dimen/dialog_title" />
-
-    <LinearLayout
-        android:id="@+id/dialog_body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="vertical" />
+    android:padding="@dimen/dialog_padding"
+    app:glassRadius="@dimen/glass_radius"
+    app:glassTint="@color/glass_tint_strong">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:gravity="end"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btn_tertiary"
-            style="@style/Button.Ghost"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/dialog_title"
+            style="@style/Text.Title"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:text="@string/cancel"
-            android:visibility="gone" />
+            android:textSize="@dimen/dialog_title" />
 
-        <Button
-            android:id="@+id/btn_secondary"
-            style="@style/Button.Ghost"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/dialog_body"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/cancel" />
+            android:layout_marginTop="16dp"
+            android:orientation="vertical" />
 
-        <Button
-            android:id="@+id/btn_primary"
-            style="@style/Button.Cta"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="@string/save" />
+            android:layout_marginTop="20dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_tertiary"
+                style="@style/Button.Ghost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:text="@string/cancel"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_secondary"
+                style="@style/Button.Ghost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/cancel" />
+
+            <Button
+                android:id="@+id/btn_primary"
+                style="@style/Button.Cta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/save" />
+        </LinearLayout>
     </LinearLayout>
-
-</LinearLayout>
+</com.smarted.simpledownloader.ui.GlassPanel>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Botao secundario: borda de 1dp; foco com borda branca. -->
+<!-- Botao secundario: borda clara de 1dp sobre o vidro; foco com borda branca. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <layer-list>
@@ -29,7 +29,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/transparent" />
-            <stroke android:width="1dp" android:color="@color/border" />
+            <stroke android:width="1dp" android:color="@color/glass_border" />
             <corners android:radius="@dimen/radius" />
         </shape>
     </item>

@@ -2,10 +2,13 @@ package com.smarted.simpledownloader.ui;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -13,8 +16,8 @@ import android.widget.TextView;
 import com.smarted.simpledownloader.R;
 
 /**
- * Dialogos padronizados no estilo do site:
- * titulo em caixa alta, corpo e botoes de cantos retos (CTA + fantasma).
+ * Dialogos padronizados: painel de vidro fosco, titulo em caixa alta, corpo e botoes
+ * de cantos retos (CTA + fantasma).
  */
 public final class Dialogs {
 
@@ -55,7 +58,11 @@ public final class Dialogs {
         int margin = dialog.getContext().getResources().getDimensionPixelSize(R.dimen.screen_padding_h);
         int screenWidth = dialog.getContext().getResources().getDisplayMetrics().widthPixels;
         window.setLayout(Math.min(screenWidth - 2 * margin, maxWidth), ViewGroup.LayoutParams.WRAP_CONTENT);
-        window.setBackgroundDrawableResource(R.drawable.dialog_bg);
+        // Fundo transparente (o painel de vidro desenha o fundo) e tela de tras mais escura.
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        WindowManager.LayoutParams attributes = window.getAttributes();
+        attributes.dimAmount = 0.72f;
+        window.setAttributes(attributes);
     }
 
     /**

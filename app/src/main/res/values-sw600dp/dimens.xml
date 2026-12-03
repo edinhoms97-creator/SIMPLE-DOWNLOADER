@@ -2,6 +2,8 @@
 <resources>
 
     <!-- Tablets (largura minima de 600dp) -->
+    <dimen name="glass_radius">20dp</dimen>
+    <dimen name="glass_radius_small">13dp</dimen>
     <dimen name="screen_padding_h">28dp</dimen>
     <dimen name="screen_padding_v">18dp</dimen>
 

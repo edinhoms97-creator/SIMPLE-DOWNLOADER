@@ -4,6 +4,10 @@
     <!-- Celulares (padrao) -->
     <dimen name="radius">2dp</dimen>                 <!-- variavel radius do site: .125rem -->
 
+    <!-- Glassmorphism: cantos arredondados dos paineis de vidro. -->
+    <dimen name="glass_radius">18dp</dimen>
+    <dimen name="glass_radius_small">12dp</dimen>
+
     <dimen name="screen_padding_h">16dp</dimen>
     <dimen name="screen_padding_v">12dp</dimen>
 

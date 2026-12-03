@@ -4,12 +4,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowInsets;
 import android.widget.GridLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -21,6 +19,7 @@ import com.smarted.simpledownloader.ui.AdminLoginDialog;
 import com.smarted.simpledownloader.ui.AppCard;
 import com.smarted.simpledownloader.ui.DownloadDialog;
 import com.smarted.simpledownloader.ui.Fonts;
+import com.smarted.simpledownloader.ui.SystemBars;
 import com.smarted.simpledownloader.ui.Touch;
 import com.smarted.simpledownloader.util.Device;
 
@@ -71,7 +70,7 @@ public final class MainActivity extends Activity implements HubRepository.Listen
         statusDot = findViewById(R.id.status_dot);
         tvMode = Device.isTelevision(this);
 
-        applySystemBarInsets(root);
+        SystemBars.apply(this, root); // Papel de parede em tela cheia; conteudo fora das barras.
 
         logo.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -335,25 +334,4 @@ public final class MainActivity extends Activity implements HubRepository.Listen
         }
     }
 
-    /** Evita que o conteudo fique sob a barra de status/navegacao. */
-    private void applySystemBarInsets(final View root) {
-        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-            @Override
-            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    android.graphics.Insets bars = insets.getInsets(
-                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                    v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                } else {
-                    v.setPadding(
-                            insets.getSystemWindowInsetLeft(),
-                            insets.getSystemWindowInsetTop(),
-                            insets.getSystemWindowInsetRight(),
-                            insets.getSystemWindowInsetBottom());
-                }
-                return insets;
-            }
-        });
-        root.requestApplyInsets();
-    }
 }
