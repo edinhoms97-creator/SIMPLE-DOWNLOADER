@@ -13,6 +13,11 @@ if (keystorePropsFile.exists()) {
 }
 def env = System.getenv()
 
+// Versao: o CI passa -PversionCode / -PversionName (o codigo cresce a cada build,
+// para o Android aceitar a atualizacao por cima do app ja instalado).
+def versionCodeOverride = project.findProperty('versionCode') ?: env.get('VERSION_CODE')
+def versionNameOverride = project.findProperty('versionName') ?: env.get('VERSION_NAME')
+
 def releaseStoreFile = keystoreProps.getProperty('storeFile') ?: env.get('KEYSTORE_FILE')
 def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: env.get('KEYSTORE_PASSWORD')
 def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: env.get('KEY_ALIAS')
@@ -26,8 +31,8 @@ android {
         applicationId "com.smarted.simpledownloader"
         minSdk 21          // Android 5.0+
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        versionCode versionCodeOverride ? Integer.parseInt(versionCodeOverride.toString()) : 1
+        versionName versionNameOverride ? versionNameOverride.toString() : "1.0.0"
     }
 
     signingConfigs {

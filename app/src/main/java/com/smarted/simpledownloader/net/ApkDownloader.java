@@ -14,19 +14,16 @@ import com.smarted.simpledownloader.model.AppItem;
 import com.smarted.simpledownloader.util.DownloadLinks;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.util.List;
 
 /**
  * Download do APK com barra de progresso.
  *
- *  - Caminho principal: DownloadManager do Android (continua em segundo plano e
- *    aparece na barra de notificacoes);
- *  - Alternativa: download proprio com HttpURLConnection, usado quando o aparelho
- *    nao tem DownloadManager disponivel (algumas TV Boxes).
+ *  1) Caminho principal: DownloadManager do Android (continua em segundo plano e
+ *     aparece na barra de notificacoes);
+ *  2) Se o DownloadManager falhar (erro de rede, codigo HTTP como 400/403, arquivo
+ *     que nao e APK etc.), o app baixa o arquivo por conta propria, tentando cada
+ *     forma do link (ver util.DownloadLinks) ate uma entregar um APK valido.
  *
  * Nao ha limite de tamanho: o arquivo e baixado ate o fim, do inicio ao fim.
  * A instalacao so e disparada depois que o download termina e o arquivo e validado
@@ -44,18 +41,21 @@ public final class ApkDownloader {
     }
 
     private static final long POLL_INTERVAL_MS = 400L;
+    private static final int MAX_EMPTY_QUERIES = 25;
 
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AppItem item;
     private final File target;
     private final Callback callback;
+    private final List<String> urls;
 
     private DownloadManager manager;
     private long downloadId = -1L;
-    private Thread fallbackThread;
+    private Thread directThread;
     private volatile boolean cancelled;
     private volatile boolean finished;
+    private boolean directStarted;
     private int emptyQueries;
 
     public ApkDownloader(Context context, AppItem item, File target, Callback callback) {
@@ -63,11 +63,36 @@ public final class ApkDownloader {
         this.item = item;
         this.target = target;
         this.callback = callback;
+        this.urls = DownloadLinks.variants(item.apkUrl);
     }
 
     /** Inicia o download. */
     public void start() {
-        String url = DownloadLinks.normalize(item.apkUrl);
+        if (urls.isEmpty()) {
+            fail(context.getString(R.string.download_invalid_link));
+            return;
+        }
+        startWithManager(urls.get(0));
+    }
+
+    /** Cancela o download e remove o arquivo parcial. */
+    public void cancel() {
+        if (finished || cancelled) {
+            return;
+        }
+        cancelled = true;
+        removeManagerDownload();
+        if (directThread != null) {
+            directThread.interrupt();
+        }
+        delete(target);
+    }
+
+    // ------------------------------------------------------------------
+    // DownloadManager
+    // ------------------------------------------------------------------
+
+    private void startWithManager(String url) {
         try {
             manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
             if (manager == null) {
@@ -80,34 +105,14 @@ public final class ApkDownloader {
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, target.getName());
             request.setAllowedOverRoaming(true);
+            // User-Agent de navegador: alguns servidores (ex.: Dropbox) rejeitam clientes desconhecidos.
+            request.addRequestHeader("User-Agent", HttpDownloader.USER_AGENT);
             downloadId = manager.enqueue(request);
             poll();
         } catch (Exception e) {
-            startFallback(url);
+            startDirect();
         }
     }
-
-    /** Cancela o download e remove o arquivo parcial. */
-    public void cancel() {
-        if (finished || cancelled) {
-            return;
-        }
-        cancelled = true;
-        if (manager != null && downloadId >= 0L) {
-            try {
-                manager.remove(downloadId);
-            } catch (Exception ignored) {
-                // Ja foi removido ou falhou: nada a fazer.
-            }
-        }
-        if (fallbackThread != null) {
-            fallbackThread.interrupt();
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // DownloadManager
-    // ------------------------------------------------------------------
 
     private void poll() {
         main.postDelayed(new Runnable() {
@@ -119,7 +124,7 @@ public final class ApkDownloader {
     }
 
     private void pollOnce() {
-        if (finished || cancelled) {
+        if (finished || cancelled || directStarted) {
             return;
         }
         Cursor cursor = null;
@@ -127,8 +132,8 @@ public final class ApkDownloader {
             cursor = manager.query(new DownloadManager.Query().setFilterById(downloadId));
             if (cursor == null || !cursor.moveToFirst()) {
                 // O DownloadManager ainda nao registrou o download (ou ele sumiu).
-                if (++emptyQueries > 25) {
-                    fail(context.getString(R.string.dm_error_network));
+                if (++emptyQueries > MAX_EMPTY_QUERIES) {
+                    startDirect();
                     return;
                 }
             } else {
@@ -137,19 +142,23 @@ public final class ApkDownloader {
                 long downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                 long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                 if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    // Download terminado: so conclui depois de validar o arquivo.
-                    complete(target, total);
+                    // Download terminado: so conclui se o arquivo estiver inteiro e for um APK.
+                    if (isCompleteApk(target, total)) {
+                        finish(target);
+                    } else {
+                        delete(target);
+                        startDirect();
+                    }
                     return;
                 }
                 if (status == DownloadManager.STATUS_FAILED) {
-                    int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
-                    fail(reasonToMessage(reason));
+                    startDirect();
                     return;
                 }
                 callback.onProgress(downloaded, total);
             }
         } catch (Exception e) {
-            fail(e.getMessage() == null ? e.toString() : e.getMessage());
+            startDirect();
             return;
         } finally {
             if (cursor != null) {
@@ -159,95 +168,73 @@ public final class ApkDownloader {
         poll();
     }
 
-    private String reasonToMessage(int reason) {
-        switch (reason) {
-            case DownloadManager.ERROR_INSUFFICIENT_SPACE:
-                return context.getString(R.string.dm_error_space);
-            case DownloadManager.ERROR_DEVICE_NOT_FOUND:
-            case DownloadManager.ERROR_FILE_ERROR:
-            case DownloadManager.ERROR_FILE_ALREADY_EXISTS:
-                return context.getString(R.string.dm_error_storage);
-            case DownloadManager.ERROR_HTTP_DATA_ERROR:
-            case DownloadManager.ERROR_TOO_MANY_REDIRECTS:
-            case DownloadManager.ERROR_UNHANDLED_HTTP_CODE:
-            case DownloadManager.ERROR_CANNOT_RESUME:
-                return context.getString(R.string.dm_error_network);
-            default:
-                return context.getString(R.string.dm_error_code, reason);
+    private void removeManagerDownload() {
+        if (manager != null && downloadId >= 0L) {
+            try {
+                manager.remove(downloadId);
+            } catch (Exception ignored) {
+                // Ja foi removido ou falhou: nada a fazer.
+            }
+            downloadId = -1L;
         }
     }
 
     // ------------------------------------------------------------------
-    // Alternativa sem DownloadManager
+    // Download proprio (fallback): tenta cada forma do link ate obter um APK
     // ------------------------------------------------------------------
 
-    private void startFallback(final String url) {
-        fallbackThread = new Thread(new Runnable() {
+    private void startDirect() {
+        if (directStarted || finished || cancelled) {
+            return;
+        }
+        directStarted = true;
+        removeManagerDownload();
+        directThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                downloadDirect(url);
-            }
-        }, "apk-download");
-        fallbackThread.start();
-    }
-
-    private void downloadDirect(String url) {
-        HttpURLConnection conn = null;
-        File temp = new File(target.getParentFile(), target.getName() + ".part");
-        try {
-            conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(20000);
-            conn.setReadTimeout(30000);
-            conn.setInstanceFollowRedirects(true);
-            int code = conn.getResponseCode();
-            if (code != 200) {
-                throw new IOException("HTTP " + code);
-            }
-            long total = conn.getContentLength();
-            InputStream in = conn.getInputStream();
-            FileOutputStream out = new FileOutputStream(temp);
-            long downloaded = 0L;
-            long lastReported = 0L;
-            try {
-                byte[] buffer = new byte[16384];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    if (cancelled) {
-                        return;
+                DownloadEngine.run(urls, target, new DownloadEngine.Cancelled() {
+                    @Override
+                    public boolean isCancelled() {
+                        return cancelled;
                     }
-                    out.write(buffer, 0, read);
-                    downloaded += read;
-                    if (downloaded - lastReported >= 65536L) {
-                        lastReported = downloaded;
+                }, new DownloadEngine.Callback() {
+                    @Override
+                    public void onProgress(long downloaded, long total) {
                         postProgress(downloaded, total);
                     }
-                }
-                out.flush();
-            } finally {
-                out.close();
-                in.close();
+
+                    @Override
+                    public void onFinished(File apk) {
+                        finish(apk);
+                    }
+
+                    @Override
+                    public void onError(DownloadException error) {
+                        if (error.kind == DownloadException.Kind.CANCELLED) {
+                            return;
+                        }
+                        fail(messageFor(error));
+                    }
+                });
             }
-            // O arquivo so e aceito se tiver chegado inteiro ao fim.
-            if (total > 0L && downloaded < total) {
-                throw new IOException(context.getString(R.string.download_incomplete));
-            }
-            if (!temp.renameTo(target)) {
-                throw new IOException(context.getString(R.string.dm_error_storage));
-            }
-            postProgress(downloaded, total);
-            complete(target, total);
-        } catch (Exception e) {
-            if (!cancelled) {
-                fail(e.getMessage() == null ? e.toString() : e.getMessage());
-            }
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
-            }
-            if (temp.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                temp.delete();
-            }
+        }, "apk-download");
+        directThread.start();
+    }
+
+    private String messageFor(DownloadException error) {
+        switch (error.kind) {
+            case HTTP:
+                return context.getString(R.string.download_http_error, error.httpCode, error.host);
+            case NETWORK:
+                return context.getString(R.string.download_network_error, error.host);
+            case INCOMPLETE:
+                return context.getString(R.string.download_incomplete);
+            case NOT_APK:
+                return context.getString(R.string.download_not_apk);
+            case STORAGE:
+                return context.getString(R.string.dm_error_storage);
+            default:
+                return context.getString(R.string.download_invalid_link);
         }
     }
 
@@ -255,32 +242,19 @@ public final class ApkDownloader {
     // Conclusao e callbacks (sempre na thread principal)
     // ------------------------------------------------------------------
 
-    /**
-     * Verifica se o arquivo baixado esta inteiro e e um APK de verdade.
-     * So entao libera a instalacao; caso contrario, apaga o arquivo e informa o erro.
-     *
-     * @param expectedSize tamanho informado pelo servidor (0 ou negativo se desconhecido)
-     */
-    private void complete(File apk, long expectedSize) {
+    /** true se o arquivo existe, tem o tamanho esperado e e um APK de verdade. */
+    private static boolean isCompleteApk(File apk, long expectedSize) {
         if (!apk.isFile() || apk.length() <= 0L) {
-            fail(context.getString(R.string.install_missing));
-            return;
+            return false;
         }
         if (expectedSize > 0L && apk.length() < expectedSize) {
-            delete(apk);
-            fail(context.getString(R.string.download_incomplete));
-            return;
+            return false;
         }
-        if (!ApkFiles.isValidApk(apk)) {
-            delete(apk);
-            fail(context.getString(R.string.download_not_apk));
-            return;
-        }
-        finish(apk);
+        return ApkFiles.isValidApk(apk);
     }
 
     private static void delete(File file) {
-        if (file.exists()) {
+        if (file != null && file.exists()) {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
         }

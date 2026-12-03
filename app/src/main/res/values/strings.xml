@@ -72,9 +72,12 @@
     <string name="download_title">BAIXANDO</string>
     <string name="download_description">Baixando %1$s</string>
     <string name="download_preparing">Preparando download…</string>
-    <string name="download_failed">Falha no download: %1$s</string>
+    <string name="download_failed">%1$s</string>
     <string name="download_incomplete">O download não foi concluído. Tente novamente.</string>
     <string name="download_not_apk">O link informado não retornou um arquivo APK. Use um link direto de download.</string>
+    <string name="download_http_error">Falha no download (HTTP %1$d) em %2$s.</string>
+    <string name="download_network_error">Falha de rede ao baixar de %1$s.</string>
+    <string name="download_invalid_link">Link de download inválido.</string>
     <string name="error_no_internet">Sem conexão com a internet.</string>
     <string name="apk_already_downloaded">Este APK já foi baixado. Deseja instalar agora ou baixar novamente?</string>
     <string name="install_now">INSTALAR</string>
@@ -85,9 +88,9 @@
     <string name="install_permission_denied">Permissão negada. Ative &quot;Instalar apps desconhecidos&quot; para o Simple Downloader.</string>
 
     <!-- Motivos de falha do DownloadManager -->
-    <string name="dm_error_space">espaço insuficiente no aparelho</string>
-    <string name="dm_error_storage">armazenamento indisponível</string>
-    <string name="dm_error_network">erro na conexão com o servidor</string>
-    <string name="dm_error_code">código %1$d</string>
+    <string name="dm_error_space">Espaço insuficiente no aparelho.</string>
+    <string name="dm_error_storage">Armazenamento indisponível.</string>
+    <string name="dm_error_network">Erro na conexão com o servidor.</string>
+    <string name="dm_error_code">Falha no download (código %1$d).</string>
 
 </resources>

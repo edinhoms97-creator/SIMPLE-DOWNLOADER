@@ -9,7 +9,7 @@ name: Build APK
 #  - workflow_dispatch: gera manualmente em qualquer branch.
 on:
   push:
-    branches: [main, arena/3865015f-simple-downloader]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -43,50 +43,92 @@ jobs:
           fi
           ls "$ANDROID_HOME/platforms"
 
-      # Assinatura:
-      #  - com os secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
-      #    usa a chave definitiva do projeto (o APK novo atualiza o app ja instalado);
-      #  - sem os secrets, gera uma chave temporaria so para este run (o APK instala,
-      #    mas builds seguintes terao outra chave: nao da para atualizar por cima).
+      # Assinatura (a mesma chave em todos os builds, para o APK novo instalar por
+      # cima do app ja instalado):
+      #  1) secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD, ou
+      #  2) a chave guardada numa Release privada (rascunho) do proprio repositorio, ou
+      #  3) uma chave nova, gerada e guardada nessa Release privada.
       - name: Preparar assinatura
         id: signing
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -e
+          KS="$RUNNER_TEMP/release.jks"
+          KEY_TAG=signing-key
+          release_id=""
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "modo=chave do projeto (secrets)" >> "$GITHUB_OUTPUT"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+            modo="chave do projeto (secret)"
           else
-            keytool -genkeypair -v \
-              -keystore "$RUNNER_TEMP/release.jks" \
-              -storepass android -keypass android -alias release \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Simple Downloader, OU=SMARTED, O=SMARTED, C=BR" > /dev/null 2>&1
+            # Rascunhos de Release so aparecem para quem tem acesso de escrita ao repositorio.
+            release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+              --jq ".[] | select(.tag_name == \"$KEY_TAG\") | .id" | head -1)
+            if [ -n "$release_id" ]; then
+              asset_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" \
+                --jq '.[] | select(.name == "release.jks") | .id' | head -1)
+              if [ -n "$asset_id" ]; then
+                curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+                  -H "Accept: application/octet-stream" \
+                  -o "$KS" \
+                  "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets/$asset_id"
+                modo="chave do repositorio (release privada)"
+              fi
+            fi
+            if [ ! -s "$KS" ]; then
+              keytool -genkeypair -v \
+                -keystore "$KS" \
+                -storepass android -keypass android -alias release \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Simple Downloader, OU=SMARTED, O=SMARTED, C=BR" > /dev/null 2>&1
+              modo="chave nova (guardada no repositorio)"
+              if [ -z "$release_id" ]; then
+                release_id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+                  -f tag_name="$KEY_TAG" \
+                  -f name="Chave de assinatura do APK (NAO PUBLICAR)" \
+                  -f body="Rascunho privado usado pelo workflow Build APK para guardar a chave de assinatura dos APKs. Nao publique nem apague esta release: e ela que permite instalar as atualizacoes por cima do app ja instalado." \
+                  -F draft=true --jq '.id')
+              else
+                old_asset=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" \
+                  --jq '.[] | select(.name == "release.jks") | .id' | head -1)
+                if [ -n "$old_asset" ]; then
+                  gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$release_id/assets/$old_asset" > /dev/null
+                fi
+              fi
+              gh api -X POST "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?name=release.jks" \
+                -H "Content-Type: application/octet-stream" --upload-file "$KS" > /dev/null
+            fi
             KEYSTORE_PASSWORD=android
             KEY_ALIAS=release
             KEY_PASSWORD=android
-            echo "modo=chave temporaria (sem secrets)" >> "$GITHUB_OUTPUT"
           fi
           {
-            echo "store_file=$RUNNER_TEMP/release.jks"
+            echo "store_file=$KS"
             echo "store_password=$KEYSTORE_PASSWORD"
             echo "key_alias=$KEY_ALIAS"
             echo "key_password=$KEY_PASSWORD"
+            echo "modo=$modo"
           } >> "$GITHUB_OUTPUT"
 
       - name: Testes unitarios
         run: ./gradlew --no-daemon :app:testReleaseUnitTest
 
+      # O versionCode cresce a cada build (1000 + numero do run): o Android aceita
+      # a atualizacao por cima de qualquer versao anterior.
       - name: Gerar APK (release + debug)
         env:
           KEYSTORE_FILE: ${{ steps.signing.outputs.store_file }}
           KEYSTORE_PASSWORD: ${{ steps.signing.outputs.store_password }}
           KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
           KEY_PASSWORD: ${{ steps.signing.outputs.key_password }}
-        run: ./gradlew --no-daemon :app:assembleRelease :app:assembleDebug
+        run: |
+          ./gradlew --no-daemon :app:assembleRelease :app:assembleDebug \
+            -PversionCode=$((1000 + GITHUB_RUN_NUMBER)) \
+            -PversionName="1.0.$GITHUB_RUN_NUMBER"
 
       - name: Organizar APKs
         id: apk
@@ -118,6 +160,7 @@ jobs:
           NOTES="$(printf '%s\n' \
             'APK release mais recente do Simple Downloader (assinado).' \
             '' \
+            '- Versão: '"1.0.$GITHUB_RUN_NUMBER"' (código '"$((1000 + GITHUB_RUN_NUMBER))"')' \
             '- Commit: `'"$GITHUB_SHA"'`' \
             '- Build: #'"$GITHUB_RUN_NUMBER"' em '"$(date -u '+%Y-%m-%d %H:%M UTC')" \
             '- Tamanho: '"${{ steps.apk.outputs.size }}"' bytes' \
