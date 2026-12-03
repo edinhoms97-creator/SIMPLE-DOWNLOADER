@@ -2,14 +2,14 @@ name: Build APK
 
 # Gera o APK release (assinado) do Simple Downloader e publica sempre como Release
 # no GitHub, com o arquivo .apk anexado (nada de zip):
-#  - push na main ou na branch de trabalho: atualiza a Release "latest" com o APK
-#    mais recente -> link fixo para baixar direto o .apk;
+#  - push na main: atualiza a Release "latest" com o APK mais recente -> link fixo
+#    para baixar direto o .apk;
 #  - tag v* (ex.: v1.0.0): publica uma Release versionada com o APK;
 #  - pull request: apenas compila e roda os testes (nao publica nada);
 #  - workflow_dispatch: gera manualmente em qualquer branch.
 on:
   push:
-    branches: [main]
+    branches: [main, arena/3865015f-simple-downloader]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
