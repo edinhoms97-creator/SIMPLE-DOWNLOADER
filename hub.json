@@ -1,0 +1,12 @@
+{
+  "apps": {
+    "mx6t0840-s6y4btr8": {
+      "name": "SMARTED TV",
+      "apkUrl": "https://www.dropbox.com/scl/fi/58dq0ggb9ud769426edhf/SMARTEDTV.apk?rlkey=u9k4ojts9ye2y1ohdmdhhg65e&st=op91l6d1&dl=0",
+      "packageName": "smartedtv.full",
+      "iconUrl": "",
+      "order": 0,
+      "updatedAt": 1796256943632
+    }
+  }
+}

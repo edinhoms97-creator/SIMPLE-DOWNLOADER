@@ -25,6 +25,9 @@
     <string name="admin_password">SENHA</string>
     <string name="admin_login">ENTRAR</string>
     <string name="admin_login_error">Usuário ou senha inválidos.</string>
+    <string name="admin_token">TOKEN DO GITHUB</string>
+    <string name="admin_token_hint">Token com permissão de escrita neste repositório (Contents: Read and write). Ele fica guardado só neste aparelho.</string>
+    <string name="admin_token_hint_set">Token já configurado. Preencha apenas se quiser trocar.</string>
     <string name="add_app">ADICIONAR APP</string>
     <string name="sync">SINCRONIZAR</string>
     <string name="exit">SAIR</string>
@@ -35,6 +38,15 @@
     <string name="status_saved_local">SALVO NESTE APARELHO</string>
     <string name="status_no_server">SEM CONEXÃO COM O SERVIDOR · AS ALTERAÇÕES FICAM SÓ NESTE APARELHO</string>
     <string name="save_failed">Falha ao salvar: %1$s</string>
+    <string name="save_needs_token">Configure o token do GitHub (no login do painel) para publicar as alterações.</string>
+    <string name="status_live_admin">SINCRONIZADO · %1$d APPS</string>
+    <string name="status_syncing">SINCRONIZANDO…</string>
+    <string name="status_synced_count">%1$d APPS SINCRONIZADOS</string>
+    <string name="sync_failed">Falha ao sincronizar: %1$s</string>
+    <string name="status_token_ok">TOKEN OK · AS ALTERAÇÕES SÃO PUBLICADAS PARA TODOS</string>
+    <string name="status_token_invalid">TOKEN INVÁLIDO · NÃO É POSSÍVEL PUBLICAR</string>
+    <string name="status_token_readonly">TOKEN SEM PERMISSÃO DE ESCRITA · NÃO É POSSÍVEL PUBLICAR</string>
+    <string name="status_token_unknown">NÃO FOI POSSÍVEL CONFERIR O TOKEN</string>
 
     <!-- Editor de app -->
     <string name="editor_add_title">NOVO APP</string>

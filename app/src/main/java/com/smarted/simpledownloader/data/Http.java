@@ -31,13 +31,17 @@ final class Http {
         return sb.toString();
     }
 
-    /** Extrai a mensagem de erro do Firebase ("error": "...") ou devolve "HTTP <codigo>". */
+    /** Extrai a mensagem de erro do servidor ("message" ou "error") ou devolve "HTTP <codigo>". */
     static String errorMessage(String body, int code) {
         if (body != null && body.length() > 0) {
             try {
-                String error = new JSONObject(body).optString("error", "");
-                if (error.length() > 0) {
-                    return "HTTP " + code + ": " + error;
+                JSONObject json = new JSONObject(body);
+                String message = json.optString("message", "");
+                if (message.isEmpty()) {
+                    message = json.optString("error", "");
+                }
+                if (message.length() > 0) {
+                    return "HTTP " + code + ": " + message;
                 }
             } catch (Exception ignored) {
                 // Corpo nao JSON: usa a mensagem padrao.

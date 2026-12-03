@@ -80,9 +80,11 @@ public class DownloadLinksTest {
     // ------------------------------------------------------------------
 
     @Test
-    public void variantsStartWithTheNormalizedLink() {
+    public void dropboxVariantsStartWithTheDirectHost() {
         List<String> variants = DownloadLinks.variants(DROPBOX + "0");
-        assertEquals(DROPBOX + "1", variants.get(0));
+        assertEquals("https://dl.dropboxusercontent.com/scl/fi/58dq0ggb9ud769426edhf/SMARTEDTV.apk"
+                + "?rlkey=u9k4ojts9ye2y1ohdmdhhg65e&st=op91l6d1&dl=1", variants.get(0));
+        assertEquals(DROPBOX + "1", variants.get(1));
     }
 
     @Test
@@ -108,8 +110,8 @@ public class DownloadLinksTest {
     @Test
     public void legacyDropboxLinkVariants() {
         List<String> variants = DownloadLinks.variants("https://www.dropbox.com/s/abc123/app.apk?dl=0");
-        assertEquals("https://www.dropbox.com/s/abc123/app.apk?dl=1", variants.get(0));
-        assertTrue(variants.contains("https://dl.dropboxusercontent.com/s/abc123/app.apk?dl=1"));
+        assertEquals("https://dl.dropboxusercontent.com/s/abc123/app.apk?dl=1", variants.get(0));
+        assertTrue(variants.contains("https://www.dropbox.com/s/abc123/app.apk?dl=1"));
     }
 
     @Test

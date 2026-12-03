@@ -18,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.smarted.simpledownloader.data.GitHubHubClient;
 import com.smarted.simpledownloader.data.HubRepository;
 import com.smarted.simpledownloader.data.JsonMapper;
 import com.smarted.simpledownloader.model.AppItem;
@@ -37,8 +38,9 @@ import java.util.regex.Pattern;
  * Painel administrativo (aberto pelo gatilho secreto na logo).
  *
  *  - Adicionar, editar, excluir e reordenar apps;
- *  - Cada alteracao e salva no servidor; todos os aparelhos com o app instalado
- *    recebem a nova lista em tempo real, sem reinstalar.
+ *  - Cada alteracao e publicada no servidor (com o token do GitHub) e todos os
+ *    aparelhos com o app instalado recebem a nova lista, sem reinstalar;
+ *  - SINCRONIZAR busca a lista do servidor na hora e mostra o resultado.
  */
 public final class AdminActivity extends Activity implements HubRepository.Listener {
 
@@ -54,6 +56,9 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
     /** Copia de trabalho da lista (mesma ordem exibida). */
     private final List<AppItem> items = new ArrayList<>();
     private boolean saving;
+    private boolean syncing;
+    private boolean tokenChecked;
+    private int tokenState;
 
     // Estado do dialogo de edicao aberto.
     private EditText editorIconUrl;
@@ -83,8 +88,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
         findViewById(R.id.btn_sync).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                repository.refreshNow();
-                showConnectionStatus();
+                syncNow();
             }
         });
         findViewById(R.id.btn_exit).setOnClickListener(new View.OnClickListener() {
@@ -102,6 +106,7 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
         loadFromRepository();
         render(null, 0);
         showConnectionStatus();
+        checkToken();
 
         if (Device.isTelevision(this)) {
             findViewById(R.id.btn_add).requestFocus();
@@ -361,23 +366,68 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
 
     private void showConnectionStatus() {
         String detail = repository.getStatusDetail();
+        StringBuilder text = new StringBuilder();
         switch (repository.getStatus()) {
             case HubRepository.STATUS_LOCAL:
-                status.setText(R.string.status_no_server);
+                text.append(getString(R.string.status_no_server));
                 break;
             case HubRepository.STATUS_LIVE:
-                status.setText(R.string.status_live);
+                text.append(getString(R.string.status_live_admin, repository.getItems().size()));
                 break;
             case HubRepository.STATUS_OFFLINE:
                 // No painel, o motivo da falha ajuda a corrigir a configuracao do servidor.
-                status.setText(detail.isEmpty()
+                text.append(detail.isEmpty()
                         ? getString(R.string.status_offline)
                         : getString(R.string.status_offline_detail, detail));
                 break;
             default:
-                status.setText(R.string.status_connecting);
+                text.append(getString(R.string.status_connecting));
                 break;
         }
+        if (repository.isRemote() && tokenChecked) {
+            text.append('\n').append(getString(tokenState));
+        }
+        status.setText(text.toString());
+    }
+
+    /** Botao SINCRONIZAR: busca a lista no servidor agora e mostra o resultado. */
+    private void syncNow() {
+        if (syncing || saving) {
+            return;
+        }
+        syncing = true;
+        status.setText(R.string.status_syncing);
+        repository.refreshNow(new HubRepository.SyncCallback() {
+            @Override
+            public void onResult(int count, String error) {
+                syncing = false;
+                if (error == null) {
+                    status.setText(getString(R.string.status_synced_count, count));
+                } else {
+                    status.setText(getString(R.string.sync_failed, error));
+                }
+            }
+        });
+    }
+
+    /** Confere o token do GitHub (gravacao) e mostra o resultado no status. */
+    private void checkToken() {
+        repository.verifyToken(new HubRepository.TokenCallback() {
+            @Override
+            public void onResult(GitHubHubClient.TokenInfo info, String error) {
+                if (error != null) {
+                    tokenState = R.string.status_token_unknown;
+                } else if (info == null || !info.valid) {
+                    tokenState = R.string.status_token_invalid;
+                } else if (!info.canWrite) {
+                    tokenState = R.string.status_token_readonly;
+                } else {
+                    tokenState = R.string.status_token_ok;
+                }
+                tokenChecked = true;
+                showConnectionStatus();
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -435,8 +485,12 @@ public final class AdminActivity extends Activity implements HubRepository.Liste
             @Override
             public void onError(String message) {
                 saving = false;
-                status.setText(getString(R.string.save_failed, message));
-                Toast.makeText(AdminActivity.this, getString(R.string.save_failed, message), Toast.LENGTH_LONG).show();
+                // Sem token nao ha como publicar: mostra a orientacao em vez do erro tecnico.
+                String text = repository.hasAdminToken()
+                        ? getString(R.string.save_failed, message)
+                        : getString(R.string.save_needs_token);
+                status.setText(text);
+                Toast.makeText(AdminActivity.this, text, Toast.LENGTH_LONG).show();
             }
         });
     }

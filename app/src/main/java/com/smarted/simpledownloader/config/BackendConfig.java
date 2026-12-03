@@ -1,59 +1,53 @@
 package com.smarted.simpledownloader.config;
 
 /**
- * Configuracao do backend em tempo real (Firebase Realtime Database).
+ * Servidor da lista de apps: um arquivo JSON (hub.json) no repositorio do projeto
+ * no GitHub.
  *
- * Preencha os campos abaixo com os dados do seu projeto Firebase. O passo a passo
- * completo esta no README.md ("Configurando o Firebase").
- *
- * Enquanto o campo DATABASE_URL estiver com o valor de exemplo, o app roda em
- * "modo local": a lista e salva apenas no aparelho e nada e sincronizado.
+ *  - Leitura: todos os aparelhos leem o arquivo publico, sem nenhuma credencial.
+ *    O app busca a lista ao abrir e continua conferindo de tempos em tempos;
+ *  - Escrita: o painel administrativo grava com um token do GitHub informado pelo
+ *    administrador no proprio aparelho. O token fica guardado so no aparelho e
+ *    nunca vai para o APK.
  */
 public final class BackendConfig {
+
+    /** Dono e repositorio onde fica o arquivo da lista. */
+    public static final String OWNER = "edinhoms97-creator";
+    public static final String REPO = "SIMPLE-DOWNLOADER";
+
+    /** Caminho do arquivo da lista dentro do repositorio. */
+    public static final String PATH = "hub.json";
+
+    /** Branch principal (onde o arquivo fica depois do merge). */
+    public static final String DEFAULT_REF = "main";
+
+    /** Branch alternativa, usada enquanto o arquivo nao existe na principal. */
+    public static final String FALLBACK_REF = "arena/3865015f-simple-downloader";
+
+    /** Identificacao do app nas chamadas ao GitHub (exigido pela API). */
+    public static final String USER_AGENT = "SimpleDownloader";
 
     private BackendConfig() {
     }
 
-    /**
-     * URL do Realtime Database, sem barra no final.
-     * Exemplo: https://meu-projeto-default-rtdb.firebaseio.com
-     */
-    public static final String DATABASE_URL = "https://SEU-PROJETO-default-rtdb.firebaseio.com";
-
-    /** Caminho raiz dos dados dentro do banco. Nao precisa alterar. */
-    public static final String ROOT_PATH = "hub";
-
-    // ---------------------------------------------------------------------
-    // Escrita do painel administrativo (escolha UMA das duas opcoes)
-    // ---------------------------------------------------------------------
-
-    /**
-     * OPCAO 1 (recomendada): conta do Firebase Authentication com permissao de escrita.
-     * A Web API Key nao e secreta; o e-mail e a senha do admin sao usados apenas
-     * para obter um token de escrita quando o painel salva alteracoes.
-     */
-    public static final String WEB_API_KEY = "";
-    public static final String ADMIN_EMAIL = "";
-    public static final String ADMIN_PASSWORD = "";
-
-    /**
-     * OPCAO 2 (mais simples, porem legada): Database Secret do Realtime Database.
-     * Deixe em branco se usar a OPCAO 1.
-     */
-    public static final String DATABASE_SECRET = "";
-
-    /** true quando a URL do banco foi realmente configurada. */
+    /** true quando o servidor esta configurado (sincronizacao remota ativa). */
     public static boolean isConfigured() {
-        String url = DATABASE_URL == null ? "" : DATABASE_URL.trim();
-        return url.startsWith("https://") && !url.contains("SEU-PROJETO") && !url.contains("<");
+        return !OWNER.isEmpty() && !REPO.isEmpty() && !PATH.isEmpty();
     }
 
-    /** URL base normalizada (sem barra no final). */
-    public static String baseUrl() {
-        String url = DATABASE_URL == null ? "" : DATABASE_URL.trim();
-        while (url.endsWith("/")) {
-            url = url.substring(0, url.length() - 1);
-        }
-        return url;
+    /** Base da API REST do repositorio. */
+    public static String apiBase() {
+        return "https://api.github.com/repos/" + OWNER + "/" + REPO;
+    }
+
+    /** Base do CDN (raw) do repositorio, usada quando a API limita as requisicoes. */
+    public static String rawBase() {
+        return "https://raw.githubusercontent.com/" + OWNER + "/" + REPO;
+    }
+
+    /** Branches onde o arquivo e procurado, em ordem. */
+    public static String[] refs() {
+        return new String[]{DEFAULT_REF, FALLBACK_REF};
     }
 }

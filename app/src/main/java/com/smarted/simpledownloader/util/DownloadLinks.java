@@ -42,9 +42,12 @@ public final class DownloadLinks {
     }
 
     /**
-     * URLs a tentar, em ordem de preferencia. A primeira e sempre o link normalizado;
-     * para o Dropbox seguem alternativas (sem o parametro st, no host direto e com raw=1).
-     * Para os demais servidores a lista tem apenas o link informado.
+     * URLs a tentar, em ordem de preferencia.
+     *
+     * Para o Dropbox a primeira e o host direto (dl.dropboxusercontent.com), que
+     * entrega o arquivo sem redirecionamento; depois vem o link normalizado
+     * (www.dropbox.com, dl=1) e as demais formas (sem o parametro st e com raw=1).
+     * Para os outros servidores a lista tem apenas o link informado.
      */
     public static List<String> variants(String raw) {
         List<String> out = new ArrayList<>();
@@ -52,15 +55,16 @@ public final class DownloadLinks {
         if (url.isEmpty()) {
             return out;
         }
-        add(out, url);
         if (!isDropbox(host(url))) {
+            add(out, url);
             return out;
         }
 
         String direct = withHost(url, DROPBOX_DIRECT_HOST);
-        add(out, withoutQueryParam(url, "st"));
         add(out, direct);
+        add(out, url);
         add(out, withoutQueryParam(direct, "st"));
+        add(out, withoutQueryParam(url, "st"));
         add(out, withQueryParam(withoutQueryParam(url, "dl"), "raw", "1"));
         add(out, withQueryParam(withoutQueryParam(direct, "dl"), "raw", "1"));
         return out;

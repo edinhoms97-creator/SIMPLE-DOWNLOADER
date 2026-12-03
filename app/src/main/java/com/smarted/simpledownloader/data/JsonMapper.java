@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Conversao entre a lista de apps e o formato JSON usado no Realtime Database.
  *
- * Formato do no raiz (ROOT_PATH):
+ * Formato do arquivo:
  * <pre>
  * {
  *   "apps": {

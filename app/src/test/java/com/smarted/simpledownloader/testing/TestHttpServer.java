@@ -1,4 +1,4 @@
-package com.smarted.simpledownloader.net;
+package com.smarted.simpledownloader.testing;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -21,20 +21,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * de download. Permite simular respostas 200, erros HTTP, paginas HTML,
  * redirecionamentos e conexoes interrompidas no meio do arquivo.
  */
-final class TestHttpServer implements Closeable {
+public final class TestHttpServer implements Closeable {
 
     static final Charset UTF8 = Charset.forName("UTF-8");
 
-    interface Handler {
+    public interface Handler {
         Response handle(Request request) throws IOException;
     }
 
-    static final class Request {
-        final String method;
-        final String path;
-        final String query;
-        final Map<String, String> headers;
-        final byte[] body;
+    public static final class Request {
+        public final String method;
+        public final String path;
+        public final String query;
+        public final Map<String, String> headers;
+        public final byte[] body;
 
         Request(String method, String path, String query, Map<String, String> headers, byte[] body) {
             this.method = method;
@@ -44,36 +44,38 @@ final class TestHttpServer implements Closeable {
             this.body = body;
         }
 
-        String header(String name) {
+        public String header(String name) {
             return headers.get(name.toLowerCase(Locale.US));
         }
     }
 
-    static final class Response {
-        int code = 200;
-        String contentType = "application/octet-stream";
-        byte[] body = new byte[0];
-        String location;
+    public static final class Response {
+        public int code = 200;
+        public String contentType = "application/octet-stream";
+        public byte[] body = new byte[0];
+        public String location;
+        /** Cabecalho ETag (opcional). */
+        public String etag;
         /** Tamanho declarado no Content-Length; -1 = sem cabecalho (ate fechar a conexao). */
-        long declaredLength = -1L;
+        public long declaredLength = -1L;
         /** Encerra a conexao depois de enviar apenas a metade do corpo. */
-        boolean dropHalf;
+        public boolean dropHalf;
         /** Encerra a conexao sem responder. */
-        boolean dropConnection;
+        public boolean dropConnection;
 
-        static Response ok(byte[] body) {
+        public static Response ok(byte[] body) {
             Response response = new Response();
             response.body = body;
             return response;
         }
 
-        static Response html(String text) {
+        public static Response html(String text) {
             Response response = ok(text.getBytes(UTF8));
             response.contentType = "text/html; charset=utf-8";
             return response;
         }
 
-        static Response status(int code) {
+        public static Response status(int code) {
             Response response = new Response();
             response.code = code;
             response.contentType = "text/plain";
@@ -81,7 +83,7 @@ final class TestHttpServer implements Closeable {
             return response;
         }
 
-        static Response redirect(String location) {
+        public static Response redirect(String location) {
             Response response = new Response();
             response.code = 302;
             response.location = location;
@@ -95,29 +97,29 @@ final class TestHttpServer implements Closeable {
     private volatile boolean running = true;
     private Thread thread;
 
-    TestHttpServer() throws IOException {
+    public TestHttpServer() throws IOException {
         socket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
     }
 
-    String baseUrl() {
+    public String baseUrl() {
         return "http://127.0.0.1:" + socket.getLocalPort();
     }
 
-    String url(String path) {
+    public String url(String path) {
         return baseUrl() + path;
     }
 
     /** Registra um tratador para "METODO /caminho". */
-    void on(String method, String path, Handler handler) {
+    public void on(String method, String path, Handler handler) {
         handlers.put(method + " " + path, handler);
     }
 
     /** Requisicoes recebidas, na ordem. */
-    List<Request> requests() {
+    public List<Request> requests() {
         return requests;
     }
 
-    void start() {
+    public void start() {
         thread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -220,6 +222,9 @@ final class TestHttpServer implements Closeable {
         if (response.location != null) {
             head.append("Location: ").append(response.location).append("\r\n");
         }
+        if (response.etag != null) {
+            head.append("ETag: ").append(response.etag).append("\r\n");
+        }
         // dropHalf: declara o tamanho inteiro, mas envia so a metade e fecha a conexao.
         head.append("Content-Length: ").append(length).append("\r\n");
         if (response.contentType != null) {
@@ -276,6 +281,7 @@ final class TestHttpServer implements Closeable {
         return new String(buffer.toByteArray(), UTF8);
     }
 
+    @Override
     @Override
     public void close() {
         running = false;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Internet: sincronizacao em tempo real com o Firebase e download dos APKs. -->
+    <!-- Internet: sincronizacao da lista com o servidor e download dos APKs. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Necessaria no Android 8.0+ para abrir o instalador de pacotes. -->

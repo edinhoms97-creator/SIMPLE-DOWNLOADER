@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.smarted.simpledownloader.install.ApkFiles;
+import com.smarted.simpledownloader.testing.TestHttpServer;
 
 import org.junit.After;
 import org.junit.Before;

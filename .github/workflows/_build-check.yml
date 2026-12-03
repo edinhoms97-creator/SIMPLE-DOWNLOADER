@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # o teste ao vivo grava e apaga um arquivo temporario na branch
   checks: write
 
 jobs:
@@ -29,6 +29,9 @@ jobs:
           java-version: '17'
 
       - name: Compilar e testar
+        env:
+          SD_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SD_GITHUB_REF: arena/3865015f-simple-downloader
         run: |
           set +e
           {
@@ -55,6 +58,8 @@ jobs:
             echo "=== exit=$code ==="
             echo "=== testes ==="
             grep -h "<testsuite " app/build/test-results/testReleaseUnitTest/*.xml 2>/dev/null
+            echo "=== teste ao vivo (GitHub real) ==="
+            cat app/build/live-test.txt 2>/dev/null || echo "(nao rodou)"
             echo "=== APKs ==="
             find app/build/outputs -name '*.apk' -exec ls -l {} \; 2>/dev/null
             echo "=== tamanho ==="

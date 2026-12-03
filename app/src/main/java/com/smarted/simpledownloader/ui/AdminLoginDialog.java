@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.smarted.simpledownloader.AdminActivity;
 import com.smarted.simpledownloader.R;
+import com.smarted.simpledownloader.data.HubRepository;
 import com.smarted.simpledownloader.util.AdminAuth;
 import com.smarted.simpledownloader.util.Device;
 
@@ -22,23 +23,35 @@ public final class AdminLoginDialog {
     }
 
     public static void show(final Activity activity) {
+        final HubRepository repository = HubRepository.get(activity);
         View content = LayoutInflater.from(activity).inflate(R.layout.dialog_admin_login, null);
         Fonts.apply(content);
         final EditText user = content.findViewById(R.id.input_user);
         final EditText password = content.findViewById(R.id.input_password);
+        final EditText token = content.findViewById(R.id.input_token);
+        final TextView tokenHint = content.findViewById(R.id.token_hint);
         final TextView error = content.findViewById(R.id.login_error);
+        tokenHint.setText(repository.hasAdminToken()
+                ? R.string.admin_token_hint_set : R.string.admin_token_hint);
 
-        // Foco por D-pad: usuario -> senha -> botoes.
+        // Foco por D-pad: usuario -> senha -> token -> botoes.
         user.setNextFocusDownId(R.id.input_password);
         user.setNextFocusUpId(R.id.input_user);
         password.setNextFocusUpId(R.id.input_user);
-        password.setNextFocusDownId(R.id.btn_primary);
+        password.setNextFocusDownId(R.id.input_token);
+        token.setNextFocusUpId(R.id.input_password);
+        token.setNextFocusDownId(R.id.btn_primary);
 
         final Dialog dialog = Dialogs.create(activity, content, R.string.admin_login_title);
         Dialogs.bind(dialog, R.string.admin_login, new Dialogs.Action() {
             @Override
             public void run() {
                 if (AdminAuth.check(user.getText().toString().trim(), password.getText().toString())) {
+                    // Token do GitHub (opcional): fica guardado so neste aparelho.
+                    String typed = token.getText().toString().trim();
+                    if (!typed.isEmpty()) {
+                        repository.setAdminToken(typed);
+                    }
                     dialog.dismiss();
                     activity.startActivity(new Intent(activity, AdminActivity.class));
                 } else {
@@ -48,9 +61,9 @@ public final class AdminLoginDialog {
                 }
             }
         }, R.string.cancel, null);
-        Dialogs.wireFocus(dialog, R.id.input_password);
+        Dialogs.wireFocus(dialog, R.id.input_token);
 
-        password.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+        TextView.OnEditorActionListener done = new TextView.OnEditorActionListener() {
             @Override
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -59,7 +72,9 @@ public final class AdminLoginDialog {
                 }
                 return false;
             }
-        });
+        };
+        password.setOnEditorActionListener(done);
+        token.setOnEditorActionListener(done);
 
         Dialogs.show(dialog);
         if (Device.isTelevision(activity)) {

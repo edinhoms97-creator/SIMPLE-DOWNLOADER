@@ -2,7 +2,7 @@ package com.smarted.simpledownloader.util;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Gerador de IDs unicos para novos apps (aceitos como chave no Realtime Database). */
+/** Gerador de IDs unicos para novos apps (chaves dentro de "apps" no hub.json). */
 public final class Ids {
 
     private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";

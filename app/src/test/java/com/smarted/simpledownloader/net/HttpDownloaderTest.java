@@ -8,6 +8,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import com.smarted.simpledownloader.testing.TestHttpServer;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;

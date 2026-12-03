@@ -12,19 +12,22 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Fonte unica da lista de apps.
  *
- *  - Ao abrir: carrega o cache local (instantaneo) e inicia a sincronizacao;
- *  - Em tempo real: mantem um fluxo continuo com o servidor; qualquer alteracao feita no
- *    painel administrativo chega na hora em todos os aparelhos com o app instalado;
+ *  - Ao abrir: mostra o cache local (instantaneo) e busca a lista no servidor;
+ *  - Sincronizacao: a cada 30 s o app confere se o arquivo da lista mudou no
+ *    servidor; qualquer alteracao feita no painel administrativo aparece em
+ *    todos os aparelhos, inclusive nos recem-instalados;
  *  - Sem internet: continua exibindo a ultima lista recebida;
  *  - Sem servidor configurado: modo local (salva so no aparelho).
  *
- * Todos os callbacks sao entregues na thread principal.
+ * Todas as leituras e gravacoes passam pela mesma thread de trabalho, entao a
+ * lista aplicada e sempre a mais recente. Os callbacks sao entregues na thread principal.
  */
 public final class HubRepository {
 
@@ -45,8 +48,18 @@ public final class HubRepository {
         void onError(String message);
     }
 
-    /** Intervalo da sincronizacao de seguranca (caso o fluxo em tempo real caia). */
-    private static final long REFRESH_INTERVAL_MS = 5L * 60L * 1000L;
+    /** Resultado de uma busca manual (botao SINCRONIZAR). */
+    public interface SyncCallback {
+        void onResult(int count, String error);
+    }
+
+    /** Resultado da verificacao do token do painel. */
+    public interface TokenCallback {
+        void onResult(GitHubHubClient.TokenInfo info, String error);
+    }
+
+    /** Intervalo entre as buscas automaticas no servidor. */
+    static final long POLL_INTERVAL_MS = 30L * 1000L;
     /** Intervalo minimo entre duas buscas ao abrir/voltar para o app. */
     private static final long FOREGROUND_REFRESH_MS = 15L * 1000L;
 
@@ -60,29 +73,24 @@ public final class HubRepository {
     }
 
     private final LocalCache cache;
+    private final AdminTokenStore tokenStore;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ScheduledExecutorService io = Executors.newSingleThreadScheduledExecutor();
     private final CopyOnWriteArrayList<Listener> listeners = new CopyOnWriteArrayList<>();
     private final List<AppItem> items = new ArrayList<>();
     private final boolean remote;
 
-    private FirebaseRealtimeClient client;
+    private GitHubHubClient client;
     private int status = STATUS_CONNECTING;
     private String statusDetail = "";
     private String signature = "";
     private boolean started;
     private long lastForegroundRefresh;
-
-    private final Runnable periodicRefresh = new Runnable() {
-        @Override
-        public void run() {
-            refreshNow();
-            main.postDelayed(this, REFRESH_INTERVAL_MS);
-        }
-    };
+    private long lastSyncAt;
 
     private HubRepository(Context context) {
         this.cache = new LocalCache(context);
+        this.tokenStore = new AdminTokenStore(context);
         this.remote = BackendConfig.isConfigured();
     }
 
@@ -104,45 +112,23 @@ public final class HubRepository {
             return;
         }
 
-        client = new FirebaseRealtimeClient(
-                BackendConfig.baseUrl(),
-                BackendConfig.ROOT_PATH,
-                BackendConfig.DATABASE_SECRET,
-                BackendConfig.WEB_API_KEY,
-                BackendConfig.ADMIN_EMAIL,
-                BackendConfig.ADMIN_PASSWORD);
+        client = new GitHubHubClient(
+                BackendConfig.apiBase(),
+                BackendConfig.rawBase(),
+                BackendConfig.PATH,
+                BackendConfig.refs(),
+                BackendConfig.USER_AGENT,
+                tokenStore.get());
         setStatus(STATUS_CONNECTING, null);
-        client.startStream(new FirebaseRealtimeClient.StreamListener() {
-            @Override
-            public void onSnapshot(JSONObject root) {
-                applyRemote(root);
-            }
-
-            @Override
-            public void onChanged() {
-                refreshNow();
-            }
-
-            @Override
-            public void onState(int state, String detail) {
-                if (state == FirebaseRealtimeClient.STATE_LIVE) {
-                    setStatus(STATUS_LIVE, null);
-                } else if (state == FirebaseRealtimeClient.STATE_CONNECTING) {
-                    setStatus(STATUS_CONNECTING, null);
-                } else {
-                    setStatus(STATUS_OFFLINE, detail);
-                }
-            }
-        });
-        io.execute(new Runnable() {
+        // Busca a lista ao abrir e repete a cada 30 s.
+        io.scheduleWithFixedDelay(new Runnable() {
             @Override
             public void run() {
                 fetchInto();
             }
-        });
+        }, 0L, POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
         // A busca inicial ja vale como a atualizacao da abertura do app.
         lastForegroundRefresh = System.currentTimeMillis();
-        main.postDelayed(periodicRefresh, REFRESH_INTERVAL_MS);
     }
 
     /** true quando o servidor esta configurado (sincronizacao remota ativa). */
@@ -162,6 +148,18 @@ public final class HubRepository {
         return statusDetail;
     }
 
+    /** Instante da ultima busca bem-sucedida no servidor (0 se nenhuma). */
+    public long getLastSyncAt() {
+        return lastSyncAt;
+    }
+
+    /** Branch de onde a lista foi lida (vazio se ainda nao leu). */
+    public String getSyncRef() {
+        GitHubHubClient current = client;
+        String ref = current == null ? null : current.getCurrentRef();
+        return ref == null ? "" : ref;
+    }
+
     public void addListener(Listener listener) {
         listeners.add(listener);
     }
@@ -170,15 +168,17 @@ public final class HubRepository {
         listeners.remove(listener);
     }
 
-    /** Recarrega a lista do servidor agora (uma requisicao). */
-    public void refreshNow() {
+    /** Busca a lista no servidor agora (uma requisicao) e avisa o resultado. */
+    public void refreshNow(final SyncCallback callback) {
         if (!remote) {
+            postSync(callback, getItems().size(), null);
             return;
         }
         io.execute(new Runnable() {
             @Override
             public void run() {
-                fetchInto();
+                String error = fetchInto();
+                postSync(callback, getItems().size(), error);
             }
         });
     }
@@ -196,12 +196,12 @@ public final class HubRepository {
             return;
         }
         lastForegroundRefresh = now;
-        refreshNow();
+        refreshNow(null);
     }
 
     /**
      * Salva a lista completa (adicionar, editar, excluir, reordenar).
-     * Com o servidor configurado, grava no banco e todos os aparelhos recebem na hora.
+     * Com o servidor configurado, grava no repositorio e todos os aparelhos recebem.
      */
     public void saveAll(final List<AppItem> newItems, final SaveCallback callback) {
         final List<AppItem> sorted = JsonMapper.sortedCopy(newItems);
@@ -222,9 +222,11 @@ public final class HubRepository {
             @Override
             public void run() {
                 try {
-                    client.putApps(JsonMapper.appsToJson(sorted));
+                    client.putRoot(JsonMapper.rootToJson(sorted));
                     replaceItems(sorted, true);
                     notifyItems();
+                    lastSyncAt = System.currentTimeMillis();
+                    setStatus(STATUS_LIVE, null);
                     if (callback != null) {
                         main.post(new Runnable() {
                             @Override
@@ -235,7 +237,7 @@ public final class HubRepository {
                     }
                 } catch (Exception e) {
                     if (callback != null) {
-                        final String message = e.getMessage() == null ? e.toString() : e.getMessage();
+                        final String message = message(e);
                         main.post(new Runnable() {
                             @Override
                             public void run() {
@@ -249,14 +251,77 @@ public final class HubRepository {
     }
 
     // ------------------------------------------------------------------
+    // Token do painel administrativo
+    // ------------------------------------------------------------------
+
+    public boolean hasAdminToken() {
+        return tokenStore.has();
+    }
+
+    /** Guarda o token do GitHub (no aparelho) e passa a usalo nas gravacoes. */
+    public void setAdminToken(String token) {
+        tokenStore.set(token);
+        GitHubHubClient current = client;
+        if (current != null) {
+            current.setToken(tokenStore.get());
+        }
+    }
+
+    /** Confere se o token e valido e tem permissao de escrita. */
+    public void verifyToken(final TokenCallback callback) {
+        if (callback == null) {
+            return;
+        }
+        final GitHubHubClient current = client;
+        if (!remote || current == null) {
+            main.post(new Runnable() {
+                @Override
+                public void run() {
+                    callback.onResult(null, "servidor nao configurado");
+                }
+            });
+            return;
+        }
+        io.execute(new Runnable() {
+            @Override
+            public void run() {
+                GitHubHubClient.TokenInfo info = null;
+                String error = null;
+                try {
+                    info = current.verifyToken();
+                } catch (Exception e) {
+                    error = message(e);
+                }
+                final GitHubHubClient.TokenInfo result = info;
+                final String failure = error;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.onResult(result, failure);
+                    }
+                });
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
     // Internos
     // ------------------------------------------------------------------
 
-    private void fetchInto() {
+    /** Busca a lista no servidor. Devolve null em caso de sucesso ou a mensagem de erro. */
+    private String fetchInto() {
         try {
-            applyRemote(client.fetch());
+            JSONObject root = client.fetch();
+            if (root != null) {
+                applyRemote(root);
+            }
+            lastSyncAt = System.currentTimeMillis();
+            setStatus(STATUS_LIVE, null);
+            return null;
         } catch (Exception e) {
-            setStatus(STATUS_OFFLINE, e.getMessage());
+            String message = message(e);
+            setStatus(STATUS_OFFLINE, message);
+            return message;
         }
     }
 
@@ -307,5 +372,22 @@ public final class HubRepository {
                 }
             }
         });
+    }
+
+    private void postSync(final SyncCallback callback, final int count, final String error) {
+        if (callback == null) {
+            return;
+        }
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                callback.onResult(count, error);
+            }
+        });
+    }
+
+    private static String message(Exception e) {
+        String text = e.getMessage();
+        return text == null || text.isEmpty() ? e.toString() : text;
     }
 }
