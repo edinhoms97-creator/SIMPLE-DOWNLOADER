@@ -3,9 +3,11 @@ package com.smarted.simpledownloader.ui;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -36,11 +38,15 @@ public final class GlassBackdrop extends FrameLayout {
     private static final ArrayList<GlassBackdrop> ATTACHED = new ArrayList<>();
 
     private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+    private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG
+            | Paint.DITHER_FLAG);
     private final Paint scrimPaint = new Paint();
     private final RectF cover = new RectF();
+    private final Matrix matrix = new Matrix();
 
     private Bitmap sharp;
     private Bitmap blurred;
+    private BitmapShader blurShader;
     private int scrimTop;
     private int scrimBottom;
 
@@ -105,13 +111,14 @@ public final class GlassBackdrop extends FrameLayout {
      * se nao (dialogos), e centralizado no proprio painel.
      */
     void drawBlurred(Canvas canvas, View panel, RectF bounds, float radius) {
-        if (blurred == null) {
+        if (blurred == null || blurShader == null) {
             return;
         }
-        float offsetX = 0f;
-        float offsetY = 0f;
+        // Posicao do painel dentro do fundo: soma das posicoes e das rolagens dos pais.
+        float offsetX = panel.getLeft() - panel.getScrollX();
+        float offsetY = panel.getTop() - panel.getScrollY();
         boolean inside = false;
-        ViewParent parent = panel;
+        ViewParent parent = panel.getParent();
         while (parent != null) {
             if (parent == this) {
                 inside = true;
@@ -125,21 +132,21 @@ public final class GlassBackdrop extends FrameLayout {
             parent = parent.getParent();
         }
 
-        canvas.save();
-        canvas.clipRRect(bounds, radius, radius, true);
+        float bitmapWidth = blurred.getWidth();
+        float bitmapHeight = blurred.getHeight();
         if (inside) {
             // A copia borrada ocupa o mesmo retangulo do papel de parede (cover).
-            canvas.translate(cover.left - offsetX, cover.top - offsetY);
-            canvas.scale(cover.width() / blurred.getWidth(), cover.height() / blurred.getHeight());
+            matrix.setScale(cover.width() / bitmapWidth, cover.height() / bitmapHeight);
+            matrix.postTranslate(cover.left - offsetX, cover.top - offsetY);
         } else {
             int width = Math.max(1, Math.round(bounds.width()));
             int height = Math.max(1, Math.round(bounds.height()));
             float[] rect = CoverRect.centerCrop(blurred.getWidth(), blurred.getHeight(), width, height);
-            canvas.translate(bounds.left + rect[0], bounds.top + rect[1]);
-            canvas.scale((rect[2] - rect[0]) / blurred.getWidth(), (rect[3] - rect[1]) / blurred.getHeight());
+            matrix.setScale((rect[2] - rect[0]) / bitmapWidth, (rect[3] - rect[1]) / bitmapHeight);
+            matrix.postTranslate(bounds.left + rect[0], bounds.top + rect[1]);
         }
-        canvas.drawBitmap(blurred, 0f, 0f, bitmapPaint);
-        canvas.restore();
+        blurShader.setLocalMatrix(matrix);
+        canvas.drawRoundRect(bounds, radius, radius, blurPaint);
     }
 
     private void load() {
@@ -163,10 +170,13 @@ public final class GlassBackdrop extends FrameLayout {
             pixels = Blur.boxBlur(pixels, width, height, BLUR_RADIUS, BLUR_PASSES);
             sharp = source;
             blurred = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+            blurShader = new BitmapShader(blurred, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            blurPaint.setShader(blurShader);
         } catch (OutOfMemoryError | RuntimeException e) {
             // Sem papel de parede: a tela fica preta e os paineis usam so o veu escuro.
             sharp = null;
             blurred = null;
+            blurShader = null;
         }
         updateCover(getWidth(), getHeight());
         invalidate();
