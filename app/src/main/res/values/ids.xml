@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tag usada pelo IconLoader para saber qual URL cada ImageView deve exibir. -->
+    <item name="tag_icon" type="id" />
+    <!-- Guarda o AppItem associado a um card da grade. -->
+    <item name="tag_item" type="id" />
+    <!-- Guarda os IDs gerados dos botoes de uma linha do painel: [subir, descer, editar, excluir]. -->
+    <item name="tag_row_buttons" type="id" />
+</resources>

@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Assinatura de release:
+//  1) keystore.properties na raiz do projeto (nao versionado), OU
+//  2) variaveis de ambiente KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD (usadas no CI).
+// Sem nenhuma das duas, o APK release sai SEM assinatura (app-release-unsigned.apk).
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def env = System.getenv()
+
+// Versao: o CI passa -PversionCode / -PversionName (o codigo cresce a cada build,
+// para o Android aceitar a atualizacao por cima do app ja instalado).
+def versionCodeOverride = project.findProperty('versionCode') ?: env.get('VERSION_CODE')
+def versionNameOverride = project.findProperty('versionName') ?: env.get('VERSION_NAME')
+
+def releaseStoreFile = keystoreProps.getProperty('storeFile') ?: env.get('KEYSTORE_FILE')
+def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: env.get('KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: env.get('KEY_ALIAS')
+def releaseKeyPassword = keystoreProps.getProperty('keyPassword') ?: env.get('KEY_PASSWORD')
+
+android {
+    namespace 'com.smarted.simpledownloader'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.smarted.simpledownloader"
+        minSdk 21          // Android 5.0+
+        targetSdk 35
+        versionCode versionCodeOverride ? Integer.parseInt(versionCodeOverride.toString()) : 1
+        versionName versionNameOverride ? versionNameOverride.toString() : "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8 (minificacao + otimizacao) e remocao de recursos nao usados.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Sem keystore configurado, o APK sai sem assinatura (app-release-unsigned.apk).
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+// Nenhuma dependencia de producao: o app usa apenas APIs do framework Android.
+// As duas dependencias abaixo sao apenas para os testes unitarios (nao entram no APK).
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

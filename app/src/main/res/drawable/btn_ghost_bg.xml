@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botao secundario: borda clara de 1dp sobre o vidro; foco com borda branca. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/surface_focus" />
+                    <stroke android:width="14dp" android:color="@color/focus_glow_18" />
+                    <corners android:radius="@dimen/radius" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/surface_2" />
+                    <stroke android:width="4dp" android:color="@color/focus" />
+                    <corners android:radius="@dimen/radius" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface_3" />
+            <stroke android:width="1dp" android:color="@color/silver" />
+            <corners android:radius="@dimen/radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/transparent" />
+            <stroke android:width="1dp" android:color="@color/glass_border" />
+            <corners android:radius="@dimen/radius" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Celulares (padrao) -->
+    <dimen name="radius">2dp</dimen>                 <!-- variavel radius do site: .125rem -->
+
+    <!-- Glassmorphism: cantos arredondados dos paineis de vidro. -->
+    <dimen name="glass_radius">18dp</dimen>
+    <dimen name="glass_radius_small">12dp</dimen>
+
+    <dimen name="screen_padding_h">16dp</dimen>
+    <dimen name="screen_padding_v">12dp</dimen>
+
+    <dimen name="header_padding_top">24dp</dimen>
+    <dimen name="header_padding_bottom">12dp</dimen>
+    <dimen name="logo_text">40sp</dimen>
+    <dimen name="logo_padding_h">14dp</dimen>
+    <dimen name="logo_padding_v">6dp</dimen>
+    <dimen name="logo_line_width">64dp</dimen>
+    <dimen name="logo_line_height">3dp</dimen>
+    <dimen name="logo_line_margin">6dp</dimen>
+    <dimen name="subtitle_text">11sp</dimen>
+    <dimen name="subtitle_margin_top">10dp</dimen>
+    <dimen name="status_text">10sp</dimen>
+    <dimen name="status_margin_top">8dp</dimen>
+    <dimen name="status_dot">7dp</dimen>
+
+    <dimen name="grid_gap">10dp</dimen>
+    <dimen name="card_min_width">150dp</dimen>
+    <dimen name="card_padding">14dp</dimen>
+    <dimen name="card_icon">64dp</dimen>
+    <dimen name="card_name">14sp</dimen>
+    <dimen name="card_name_margin">10dp</dimen>
+    <dimen name="card_badge">9sp</dimen>
+    <dimen name="card_badge_margin">6dp</dimen>
+
+    <dimen name="empty_title">18sp</dimen>
+    <dimen name="empty_text">14sp</dimen>
+    <dimen name="footer_text">10sp</dimen>
+    <dimen name="footer_padding_top">10dp</dimen>
+
+    <!-- Painel administrativo e dialogos -->
+    <dimen name="admin_title">20sp</dimen>
+    <dimen name="admin_hint">12sp</dimen>
+    <dimen name="button_text">13sp</dimen>
+    <dimen name="button_padding_h">18dp</dimen>
+    <dimen name="button_min_height">44dp</dimen>
+    <dimen name="icon_button">42dp</dimen>
+    <dimen name="row_icon">44dp</dimen>
+    <dimen name="row_name">15sp</dimen>
+    <dimen name="row_meta">11sp</dimen>
+    <dimen name="dialog_padding">20dp</dimen>
+    <dimen name="dialog_title">18sp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
+    <dimen name="input_text">15sp</dimen>
+    <dimen name="input_padding">12dp</dimen>
+    <dimen name="input_min_height">46dp</dimen>
+    <dimen name="field_label">10sp</dimen>
+    <dimen name="field_gap">6dp</dimen>
+    <dimen name="field_block_gap">14dp</dimen>
+
+</resources>
