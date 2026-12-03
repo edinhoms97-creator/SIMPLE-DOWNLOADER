@@ -36,8 +36,8 @@ public class CoverRectTest {
         float[] rect = CoverRect.centerCrop(1600, 900, 1080, 1920);
         assertEquals(0f, rect[1], DELTA);
         assertEquals(1920f, rect[3], DELTA);
-        assertEquals(-1266.67f, rect[0], DELTA);
-        assertEquals(2346.67f, rect[2], DELTA);
+        assertEquals(-1166.67f, rect[0], DELTA);
+        assertEquals(2246.67f, rect[2], DELTA);
         assertEquals("centralizado", 1080f / 2f, (rect[0] + rect[2]) / 2f, DELTA);
     }
 
@@ -80,7 +80,7 @@ public class CoverRectTest {
         assertEquals(centered[0], bottom[0], DELTA);
         assertEquals(centered[2], bottom[2], DELTA);
         assertEquals("mesma altura", centered[3] - centered[1], bottom[3] - bottom[1], DELTA);
-        assertTrue("mais para baixo", bottom[1] > centered[1]);
+        assertTrue("o topo sobe (a base fica encostada)", bottom[1] < centered[1]);
         assertEquals("centerCrop e o padrao", centered[1],
                 CoverRect.centerCrop(675, 1200, 1920, 1080)[1], DELTA);
     }
