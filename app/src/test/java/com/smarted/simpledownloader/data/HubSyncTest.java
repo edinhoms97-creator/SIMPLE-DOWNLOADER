@@ -8,6 +8,7 @@ import com.smarted.simpledownloader.model.AppItem;
 import com.smarted.simpledownloader.testing.TestHttpServer;
 import com.smarted.simpledownloader.util.Base64Codec;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -43,17 +44,25 @@ public class HubSyncTest {
                 return notModified;
             }
             JSONObject json = new JSONObject();
-            json.put("sha", "sha-1");
-            json.put("encoding", "base64");
-            json.put("content", Base64Codec.encode(stored.get().getBytes(UTF8)));
+            try {
+                json.put("sha", "sha-1");
+                json.put("encoding", "base64");
+                json.put("content", Base64Codec.encode(stored.get().getBytes(UTF8)));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
             TestHttpServer.Response response = TestHttpServer.Response.ok(json.toString().getBytes(UTF8));
             response.contentType = "application/json";
             response.etag = etag.get();
             return response;
         });
         server.on("PUT", "/contents/hub.json", request -> {
-            JSONObject body = new JSONObject(new String(request.body, UTF8));
-            stored.set(new String(Base64Codec.decode(body.getString("content")), UTF8));
+            try {
+                JSONObject body = new JSONObject(new String(request.body, UTF8));
+                stored.set(new String(Base64Codec.decode(body.getString("content")), UTF8));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
             etag.set("\"v" + System.nanoTime() + "\"");
             TestHttpServer.Response response = TestHttpServer.Response.ok(
                     "{\"content\":{\"sha\":\"sha-2\"}}".getBytes(UTF8));

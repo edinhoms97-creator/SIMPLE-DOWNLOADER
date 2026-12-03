@@ -82,8 +82,11 @@ public class GitHubHubClientTest {
         });
         server.on("PUT", "/contents/hub.json", request -> {
             puts.incrementAndGet();
-            JSONObject body = new JSONObject(new String(request.body, UTF8));
-            lastPut.set(body);
+            try {
+                lastPut.set(new JSONObject(new String(request.body, UTF8)));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
             if ("Bearer bad-token".equals(request.header("Authorization"))) {
                 return TestHttpServer.Response.status(401);
             }
@@ -113,18 +116,22 @@ public class GitHubHubClientTest {
         return response;
     }
 
-    private String contentsJson() throws JSONException {
-        JSONObject json = new JSONObject();
-        json.put("name", "hub.json");
-        json.put("path", "hub.json");
-        json.put("sha", fileSha.get());
-        json.put("encoding", encoding.get());
-        if ("base64".equals(encoding.get())) {
-            json.put("content", withLineBreaks(Base64Codec.encode(content.get().getBytes(UTF8))));
-        } else {
-            json.put("content", "");
+    private String contentsJson() {
+        try {
+            JSONObject json = new JSONObject();
+            json.put("name", "hub.json");
+            json.put("path", "hub.json");
+            json.put("sha", fileSha.get());
+            json.put("encoding", encoding.get());
+            if ("base64".equals(encoding.get())) {
+                json.put("content", withLineBreaks(Base64Codec.encode(content.get().getBytes(UTF8))));
+            } else {
+                json.put("content", "");
+            }
+            return json.toString();
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
         }
-        return json.toString();
     }
 
     /** Como o GitHub: base64 com uma quebra de linha a cada 60 caracteres. */
