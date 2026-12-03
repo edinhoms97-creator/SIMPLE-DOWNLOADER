@@ -282,7 +282,6 @@ public final class TestHttpServer implements Closeable {
     }
 
     @Override
-    @Override
     public void close() {
         running = false;
         try {
