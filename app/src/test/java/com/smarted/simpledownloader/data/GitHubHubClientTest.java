@@ -47,6 +47,10 @@ public class GitHubHubClientTest {
     private final AtomicInteger gets = new AtomicInteger();
     private final AtomicInteger puts = new AtomicInteger();
     private final AtomicReference<JSONObject> lastPut = new AtomicReference<>();
+    private final AtomicReference<String> repoPermissions = new AtomicReference<>("{\"permissions\":{\"push\":true}}");
+    private final AtomicBoolean blobAllowed = new AtomicBoolean(true);
+    private final AtomicInteger blobPosts = new AtomicInteger();
+    private final AtomicInteger blobDeletes = new AtomicInteger();
 
     @Before
     public void setUp() throws IOException {
@@ -78,7 +82,22 @@ public class GitHubHubClientTest {
             if ("Bearer bad-token".equals(request.header("Authorization"))) {
                 return TestHttpServer.Response.status(401);
             }
-            return json("{\"permissions\":{\"push\":true}}");
+            return json(repoPermissions.get());
+        });
+        server.on("POST", "/git/blobs", request -> {
+            blobPosts.incrementAndGet();
+            if (!blobAllowed.get()) {
+                return TestHttpServer.Response.status(403);
+            }
+            TestHttpServer.Response response = json("{\"sha\":\"blob-1\"}");
+            response.code = 201;
+            return response;
+        });
+        server.on("DELETE", "/git/blobs/blob-1", request -> {
+            blobDeletes.incrementAndGet();
+            TestHttpServer.Response response = new TestHttpServer.Response();
+            response.code = 204;
+            return response;
         });
         server.on("PUT", "/contents/hub.json", request -> {
             puts.incrementAndGet();
@@ -371,6 +390,28 @@ public class GitHubHubClientTest {
         GitHubHubClient.TokenInfo info = client("good-token").verifyToken();
         assertTrue(info.valid);
         assertTrue(info.canWrite);
+        assertEquals("com permissao informada nao precisa gravar nada", 0, blobPosts.get());
+    }
+
+    @Test
+    public void tokenVerificationProbesWriteWhenPermissionsAreNotReported() throws Exception {
+        repoPermissions.set("{\"name\":\"SIMPLE-DOWNLOADER\"}");
+        GitHubHubClient.TokenInfo info = client("good-token").verifyToken();
+        assertTrue(info.valid);
+        assertTrue(info.canWrite);
+        assertEquals(1, blobPosts.get());
+        assertEquals("o blob de teste deve ser apagado", 1, blobDeletes.get());
+    }
+
+    @Test
+    public void tokenVerificationReportsNoWriteWhenTheProbeIsForbidden() throws Exception {
+        repoPermissions.set("{\"permissions\":{\"push\":false}}");
+        blobAllowed.set(false);
+        GitHubHubClient.TokenInfo info = client("good-token").verifyToken();
+        assertTrue(info.valid);
+        assertFalse(info.canWrite);
+        assertEquals(1, blobPosts.get());
+        assertEquals(0, blobDeletes.get());
     }
 
     @Test

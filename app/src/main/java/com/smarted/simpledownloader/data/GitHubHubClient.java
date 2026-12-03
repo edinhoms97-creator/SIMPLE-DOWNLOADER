@@ -176,6 +176,7 @@ public final class GitHubHubClient {
         if (token.isEmpty()) {
             return new TokenInfo(false, false, "Token do GitHub nao configurado");
         }
+        boolean push;
         HttpURLConnection conn = open(apiBase, "GET");
         try {
             apiHeaders(conn);
@@ -190,16 +191,76 @@ public final class GitHubHubClient {
             if (code != 200) {
                 throw new IOException(Http.errorMessage(text, code));
             }
-            JSONObject json = new JSONObject(text);
-            JSONObject permissions = json.optJSONObject("permissions");
-            boolean push = permissions != null && permissions.optBoolean("push", false);
-            return new TokenInfo(true, push, push ? "Token do GitHub valido"
-                    : "Token do GitHub sem permissao de escrita");
+            JSONObject permissions = new JSONObject(text).optJSONObject("permissions");
+            push = permissions != null && (permissions.optBoolean("push", false)
+                    || permissions.optBoolean("admin", false) || permissions.optBoolean("maintain", false));
         } catch (JSONException e) {
             throw new IOException("Resposta invalida do servidor", e);
         } finally {
             conn.disconnect();
         }
+        if (!push) {
+            // Nem todo token informa as permissoes (o do GitHub Actions, por exemplo):
+            // confere na pratica, sem gravar nada no repositorio.
+            push = probeWrite();
+        }
+        return new TokenInfo(true, push, push ? "Token do GitHub valido"
+                : "Token do GitHub sem permissao de escrita");
+    }
+
+    /**
+     * Confere na pratica se o token grava no repositorio: cria um blob solto (que nao
+     * entra em nenhum commit nem altera nenhuma branch) e o apaga em seguida.
+     */
+    private boolean probeWrite() throws IOException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("content", Base64Codec.encode("simple-downloader".getBytes(UTF8)));
+            body.put("encoding", "base64");
+        } catch (JSONException e) {
+            throw new IOException("Resposta invalida do servidor", e);
+        }
+        byte[] payload = body.toString().getBytes(UTF8);
+        String blobSha;
+        HttpURLConnection conn = open(apiBase + "/git/blobs", "POST");
+        try {
+            apiHeaders(conn);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setDoOutput(true);
+            conn.setFixedLengthStreamingMode(payload.length);
+            OutputStream out = conn.getOutputStream();
+            try {
+                out.write(payload);
+            } finally {
+                out.close();
+            }
+            int code = conn.getResponseCode();
+            String text = Http.readAll(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
+            if (code == 403 && "0".equals(conn.getHeaderField("X-RateLimit-Remaining"))) {
+                throw new IOException("Limite de requisicoes do GitHub atingido; tente de novo em alguns minutos");
+            }
+            if (code == 401 || code == 403 || code == 404) {
+                return false;
+            }
+            if (code != 200 && code != 201) {
+                throw new IOException(Http.errorMessage(text, code));
+            }
+            blobSha = new JSONObject(text).optString("sha", "");
+        } catch (JSONException e) {
+            throw new IOException("Resposta invalida do servidor", e);
+        } finally {
+            conn.disconnect();
+        }
+        if (!blobSha.isEmpty()) {
+            HttpURLConnection del = open(apiBase + "/git/blobs/" + encodeQuery(blobSha), "DELETE");
+            try {
+                apiHeaders(del);
+                del.getResponseCode();
+            } finally {
+                del.disconnect();
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------
