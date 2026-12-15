@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Simple Downloader</string>
+
+    <!-- Tela principal -->
+    <string name="logo">SMARTED</string>
+    <string name="subtitle">SIMPLE DOWNLOADER</string>
+    <string name="status_live">SINCRONIZADO</string>
+    <string name="status_connecting">SINCRONIZANDO…</string>
+    <string name="status_offline">SEM CONEXÃO · ÚLTIMA LISTA SALVA</string>
+    <string name="status_offline_detail">SEM CONEXÃO · %1$s</string>
+    <string name="empty_title">NENHUM APP CADASTRADO</string>
+    <string name="empty_hint">Entre no painel administrativo e adicione os primeiros apps.</string>
+    <string name="footer_hint">TOQUE EM UM APP PARA ABRIR OU BAIXAR</string>
+    <string name="badge_installed">INSTALADO</string>
+    <string name="badge_download">BAIXAR</string>
+    <string name="content_desc_icon">Ícone do app</string>
+
+    <!-- Painel administrativo -->
+    <string name="admin_title">PAINEL ADMINISTRATIVO</string>
+    <string name="admin_hint">As alterações aparecem na hora em todos os aparelhos com o app instalado.</string>
+    <string name="admin_login_title">ACESSO ADMINISTRATIVO</string>
+    <string name="admin_user">USUÁRIO</string>
+    <string name="admin_password">SENHA</string>
+    <string name="admin_login">ENTRAR</string>
+    <string name="admin_login_error">Usuário ou senha inválidos.</string>
+    <string name="admin_token">TOKEN DO GITHUB</string>
+    <string name="admin_token_hint">Token com permissão de escrita neste repositório (Contents: Read and write). Ele fica guardado só neste aparelho.</string>
+    <string name="admin_token_hint_set">Token já configurado. Preencha apenas se quiser trocar.</string>
+    <string name="add_app">ADICIONAR APP</string>
+    <string name="sync">SINCRONIZAR</string>
+    <string name="exit">SAIR</string>
+    <string name="cancel">CANCELAR</string>
+    <string name="save">SALVAR</string>
+    <string name="status_saving">SALVANDO…</string>
+    <string name="status_saved">SALVO · ENVIADO PARA TODOS OS APARELHOS</string>
+    <string name="status_saved_local">SALVO NESTE APARELHO</string>
+    <string name="status_no_server">SEM CONEXÃO COM O SERVIDOR · AS ALTERAÇÕES FICAM SÓ NESTE APARELHO</string>
+    <string name="save_failed">Falha ao salvar: %1$s</string>
+    <string name="save_needs_token">Configure o token do GitHub (no login do painel) para publicar as alterações.</string>
+    <string name="status_live_admin">SINCRONIZADO · %1$d APPS</string>
+    <string name="status_syncing">SINCRONIZANDO…</string>
+    <string name="status_synced_count">%1$d APPS SINCRONIZADOS</string>
+    <string name="sync_failed">Falha ao sincronizar: %1$s</string>
+    <string name="status_token_ok">TOKEN OK · AS ALTERAÇÕES SÃO PUBLICADAS PARA TODOS</string>
+    <string name="status_token_invalid">TOKEN INVÁLIDO · NÃO É POSSÍVEL PUBLICAR</string>
+    <string name="status_token_readonly">TOKEN SEM PERMISSÃO DE ESCRITA · NÃO É POSSÍVEL PUBLICAR</string>
+    <string name="status_token_unknown">NÃO FOI POSSÍVEL CONFERIR O TOKEN</string>
+
+    <!-- Editor de app -->
+    <string name="editor_add_title">NOVO APP</string>
+    <string name="editor_edit_title">EDITAR APP</string>
+    <string name="field_name">NOME DO APP</string>
+    <string name="field_apk_url">URL DO APK (LINK DIRETO)</string>
+    <string name="field_package">PACKAGE NAME (OPCIONAL)</string>
+    <string name="field_icon">ÍCONE (URL OU IMAGEM)</string>
+    <string name="pick_image">ESCOLHER IMAGEM</string>
+    <string name="hint_name">Nome do app</string>
+    <string name="hint_apk_url">Link direto do APK</string>
+    <string name="hint_package">Opcional</string>
+    <string name="hint_icon">Link da imagem</string>
+    <string name="hint_icon_picked">Imagem escolhida no aparelho</string>
+    <string name="error_name_required">Informe o nome do app.</string>
+    <string name="error_url_required">Informe a URL do APK.</string>
+    <string name="error_url_invalid">A URL do APK deve começar com http:// ou https://.</string>
+    <string name="error_package_invalid">Package Name inválido.</string>
+    <string name="error_icon_invalid">O ícone deve ser um link http(s) ou uma imagem escolhida no aparelho.</string>
+    <string name="error_icon_too_large">Imagem muito grande. Escolha uma imagem menor ou informe uma URL.</string>
+    <string name="http_warning">Atenção: link HTTP não é criptografado. Prefira HTTPS.</string>
+    <string name="icon_pick_failed">Não foi possível abrir a imagem.</string>
+    <string name="no_file_picker">Nenhum gerenciador de arquivos encontrado neste aparelho.</string>
+
+    <!-- Exclusao e reordenacao -->
+    <string name="delete_title">EXCLUIR APP</string>
+    <string name="delete_message">Deseja excluir &quot;%1$s&quot; da lista?</string>
+    <string name="delete">EXCLUIR</string>
+    <string name="cd_move_up">Mover para cima</string>
+    <string name="cd_move_down">Mover para baixo</string>
+    <string name="cd_edit">Editar</string>
+    <string name="cd_delete">Excluir</string>
+
+    <!-- Download e instalacao -->
+    <string name="download_title">BAIXANDO</string>
+    <string name="download_description">Baixando %1$s</string>
+    <string name="download_preparing">Preparando download…</string>
+    <string name="download_failed">%1$s</string>
+    <string name="download_incomplete">O download não foi concluído. Tente novamente.</string>
+    <string name="download_not_apk">O link informado não retornou um arquivo APK. Use um link direto de download.</string>
+    <string name="download_http_error">Falha no download (HTTP %1$d) em %2$s.</string>
+    <string name="download_network_error">Falha de rede ao baixar de %1$s.</string>
+    <string name="download_invalid_link">Link de download inválido.</string>
+    <string name="error_no_internet">Sem conexão com a internet.</string>
+    <string name="apk_already_downloaded">Este APK já foi baixado. Deseja instalar agora ou baixar novamente?</string>
+    <string name="install_now">INSTALAR</string>
+    <string name="download_again">BAIXAR DE NOVO</string>
+    <string name="download_cancel">CANCELAR DOWNLOAD</string>
+    <string name="install_missing">Arquivo APK não encontrado.</string>
+    <string name="install_no_installer">Nenhum instalador de pacotes encontrado neste aparelho.</string>
+    <string name="install_permission_denied">Permissão negada. Ative &quot;Instalar apps desconhecidos&quot; para o Simple Downloader.</string>
+
+    <!-- Motivos de falha do DownloadManager -->
+    <string name="dm_error_space">Espaço insuficiente no aparelho.</string>
+    <string name="dm_error_storage">Armazenamento indisponível.</string>
+    <string name="dm_error_network">Erro na conexão com o servidor.</string>
+    <string name="dm_error_code">Falha no download (código %1$d).</string>
+
+</resources>

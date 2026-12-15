@@ -1,0 +1,23 @@
+# Gradle / Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.DS_Store
+
+# Assinatura (nunca versionar chaves)
+keystore.properties
+.keystore/
+*.jks
+*.keystore
+*.p12
+
+# APKs gerados
+*.apk
+*.aab
+
+# Previews e arquivos temporarios do agente
+.preview/

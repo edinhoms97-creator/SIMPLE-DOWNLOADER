@@ -1,0 +1,5 @@
+// Build raiz do Simple Downloader.
+// Plugin Android Gradle fixado em versao estavel (compativel com Gradle 8.9 / JDK 17).
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

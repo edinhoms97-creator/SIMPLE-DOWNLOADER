@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Android TV, Fire TV Stick e TV Box (largura minima de 720dp).
+        As margens horizontais/verticais reservam a area de overscan da TV.
+    -->
+    <dimen name="glass_radius">22dp</dimen>
+    <dimen name="glass_radius_small">14dp</dimen>
+
+    <dimen name="screen_padding_h">48dp</dimen>
+    <dimen name="screen_padding_v">27dp</dimen>
+
+    <dimen name="header_padding_top">30dp</dimen>
+    <dimen name="header_padding_bottom">18dp</dimen>
+    <dimen name="logo_text">64sp</dimen>
+    <dimen name="logo_padding_h">22dp</dimen>
+    <dimen name="logo_padding_v">10dp</dimen>
+    <dimen name="logo_line_width">104dp</dimen>
+    <dimen name="logo_line_height">4dp</dimen>
+    <dimen name="logo_line_margin">10dp</dimen>
+    <dimen name="subtitle_text">14sp</dimen>
+    <dimen name="subtitle_margin_top">14dp</dimen>
+    <dimen name="status_text">12sp</dimen>
+    <dimen name="status_margin_top">12dp</dimen>
+    <dimen name="status_dot">9dp</dimen>
+
+    <dimen name="grid_gap">18dp</dimen>
+    <dimen name="card_min_width">180dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_icon">96dp</dimen>
+    <dimen name="card_name">18sp</dimen>
+    <dimen name="card_name_margin">14dp</dimen>
+    <dimen name="card_badge">11sp</dimen>
+    <dimen name="card_badge_margin">10dp</dimen>
+
+    <dimen name="empty_title">26sp</dimen>
+    <dimen name="empty_text">18sp</dimen>
+    <dimen name="footer_text">12sp</dimen>
+    <dimen name="footer_padding_top">16dp</dimen>
+
+    <dimen name="admin_title">28sp</dimen>
+    <dimen name="admin_hint">14sp</dimen>
+    <dimen name="button_text">15sp</dimen>
+    <dimen name="button_padding_h">26dp</dimen>
+    <dimen name="button_min_height">52dp</dimen>
+    <dimen name="icon_button">50dp</dimen>
+    <dimen name="row_icon">56dp</dimen>
+    <dimen name="row_name">19sp</dimen>
+    <dimen name="row_meta">13sp</dimen>
+    <dimen name="dialog_padding">28dp</dimen>
+    <dimen name="dialog_title">22sp</dimen>
+    <dimen name="dialog_max_width">640dp</dimen>
+    <dimen name="input_text">17sp</dimen>
+    <dimen name="input_min_height">54dp</dimen>
+    <dimen name="field_label">12sp</dimen>
+
+</resources>

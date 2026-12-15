@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Paleta do site de referencia: apenas preto, branco e cinza.
+        Valores convertidos de OKLCH para sRGB.
+    -->
+    <color name="bg">#FF040404</color>            <!-- background  oklch(11% 0 0) -->
+    <color name="charcoal">#FF070707</color>      <!-- charcoal    oklch(13% 0 0) -->
+    <color name="surface">#FF0D0D0D</color>       <!-- card        oklch(16% 0 0) -->
+    <color name="surface_2">#FF161616</color>     <!-- muted       oklch(20% 0 0) -->
+    <color name="surface_3">#FF1B1B1B</color>     <!-- secondary   oklch(22% 0 0) -->
+    <color name="border">#FF2E2E2E</color>        <!-- border      oklch(30% 0 0) -->
+    <color name="input">#FF333333</color>         <!-- input       oklch(32% 0 0) -->
+    <color name="text">#FFF6F5F3</color>          <!-- foreground  oklch(97% .003 90) -->
+    <color name="text_muted">#FFABABAB</color>    <!-- muted-fg    oklch(74% 0 0) -->
+    <color name="silver">#FFC4C4C4</color>        <!-- silver      oklch(82% 0 0) -->
+    <color name="ring">#FFCECECE</color>          <!-- ring        oklch(85% 0 0) -->
+    <color name="primary">#FFE8E8E6</color>       <!-- primary     oklch(93% .002 90) -->
+    <color name="on_primary">#FF070707</color>    <!-- primary-fg  oklch(13% 0 0) -->
+
+    <!--
+        Foco (controle remoto, D-pad ou toque): borda branca com brilho suave em branco.
+        Nenhuma cor: so branco e cinza.
+    -->
+    <color name="focus">#FFFFFFFF</color>
+    <color name="focus_glow_30">#4DFFFFFF</color>
+    <color name="focus_glow_18">#2EFFFFFF</color>
+    <color name="focus_glow_10">#1AFFFFFF</color>
+    <color name="focus_shadow">#66FFFFFF</color>
+    <color name="surface_focus">#CC141414</color>
+
+    <color name="transparent">#00000000</color>
+    <color name="scrim">#B3000000</color>
+
+    <!--
+        Glassmorphism preto: paineis de vidro fosco sobre o papel de parede.
+        O veu do fundo (scrim) escurece o papel de parede; os paineis somam o seu
+        proprio veu sobre a copia borrada do mesmo papel de parede.
+    -->
+    <color name="glass_tint">#73000000</color>          <!-- veu dos paineis (45% preto) -->
+    <color name="glass_tint_strong">#BF000000</color>   <!-- veu dos dialogos (75% preto) -->
+    <color name="glass_border">#33FFFFFF</color>        <!-- borda clara dos paineis -->
+    <color name="glass_highlight">#1AFFFFFF</color>     <!-- brilho superior dos paineis -->
+    <color name="glass_input">#99000000</color>         <!-- fundo dos campos de texto -->
+    <color name="glass_scrim_top">#B3000000</color>     <!-- veu do papel de parede (topo) -->
+    <color name="glass_scrim_bottom">#CC000000</color>  <!-- veu do papel de parede (base) -->
+
+    <!-- Icone adaptativo (Android 8.0+) -->
+    <color name="ic_launcher_background">#FF0D0D0D</color>
+
+</resources>

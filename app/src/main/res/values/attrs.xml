@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Atributos do painel de vidro fosco (ui.GlassPanel). -->
+    <declare-styleable name="GlassPanel">
+        <!-- Raio dos cantos (ignorado com glassPill). -->
+        <attr name="glassRadius" format="dimension" />
+        <!-- Veu escuro sobre o papel de parede borrado. -->
+        <attr name="glassTint" format="color" />
+        <!-- Cantos em meia-lua (raio = metade da altura). -->
+        <attr name="glassPill" format="boolean" />
+        <!-- Borda branca e brilho interno quando o painel recebe o foco. -->
+        <attr name="glassFocus" format="boolean" />
+    </declare-styleable>
+
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    StateListAnimator do card de app: zoom de 1.05x + elevacao ao receber foco.
+    A elevacao, combinada com a cor de sombra branca (Android 9+), gera um halo claro.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <set>
+            <objectAnimator
+                android:duration="140"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="scaleX"
+                android:valueTo="1.05"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="140"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="scaleY"
+                android:valueTo="1.05"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="140"
+                android:propertyName="elevation"
+                android:valueTo="10dp" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator
+                android:duration="140"
+                android:propertyName="scaleX"
+                android:valueTo="1.0"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="140"
+                android:propertyName="scaleY"
+                android:valueTo="1.0"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="140"
+                android:propertyName="elevation"
+                android:valueTo="0dp" />
+        </set>
+    </item>
+</selector>
